@@ -1,2 +1,5 @@
 # Hocanın ders notları yayınlanmıyor
 *.pdf
+
+# Render edilen videolar siteye konmuyor (YouTube / ayrı paylaşım)
+videos/

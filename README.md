@@ -13,6 +13,11 @@ Site sadece HTML, CSS ve JavaScript. Derleme gerekmez: `index.html` dosyasını 
 5. K-Maps with Don't Care
 6. Combinational Circuits 1
 7. Combinational Circuits 2
+8. Latches and Flip Flops
+9. Flip Flops and Counters
+10. Sequential Circuits
+11. Shift Registers and Error Detection
+12. Error Detection and Error Correction
 
 ## GitHub Pages ile yayınlama
 

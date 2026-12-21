@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sequential Circuits | YAM205</title>
+  <meta name="description" content="Ders 10: State diagram çeşitleri, sıralı devre tasarımı (JK ve T flip-flop), 7 segment sayıcı, devreden diyagram çıkarma (analiz) ve clock'u başka bir flip-flop'tan gelen devre. Etkileşimli devreler ve test.">
+  <link rel="icon" href="../favicon.ico" sizes="any">
+  <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
+  <meta name="theme-color" content="#0E3B30">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body data-lesson="10">
+  <a class="skip" href="#icerik">İçeriğe geç</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../index.html"><span class="brand-chip" aria-hidden="true"></span>YAM205</a>
+      <span class="crumb">Ders 10 / 12 <strong>Sequential Circuits</strong></span>
+      <span class="spacer"></span>
+      <button class="icon-btn" type="button" data-theme-toggle>Koyu tema</button>
+    </div>
+  </header>
+
+  <div class="lesson-head">
+    <div class="lesson-head-inner">
+      <p class="kicker">Ders 10, 16 Kasım 2026</p>
+      <h1>Sequential Circuits</h1>
+      <p>Bu ders baştan sona örnek. Geçen dersteki yöntemi yeni sorularda kullanacağız, sonra yönü ters çevireceğiz: <b>verilen bir devrenin ne yaptığını</b> bulacağız.</p>
+      <ul class="covers" aria-label="Bu dersin konuları">
+        <li>State diagram çeşitleri</li>
+        <li>JK ile tasarım</li>
+        <li>T ile 7 segment sayıcı</li>
+        <li>Devreden diyagram (analiz)</li>
+        <li>İki değişkenli diyagram</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="layout">
+    <nav class="toc" aria-label="Bu dersin bölümleri">
+      <details>
+        <summary>Bölümler</summary>
+        <ol>
+          <li><a href="#giris"><span class="n">1</span><span>İki soru tipi</span></a></li>
+          <li><a href="#diyagram"><span class="n">2</span><span>State diagram'ı okumak</span></a></li>
+          <li><a href="#ornek1"><span class="n">3</span><span>Örnek 1: JK ile tasarım</span></a></li>
+          <li><a href="#ornek2"><span class="n">4</span><span>Örnek 2: 7 segment sayıcı</span></a></li>
+          <li><a href="#analiz"><span class="n">5</span><span>Analiz: devreden diyagrama</span></a></li>
+          <li><a href="#ornek3"><span class="n">6</span><span>Örnek 3: tek JK</span></a></li>
+          <li><a href="#ornek4"><span class="n">7</span><span>Örnek 4: iki T</span></a></li>
+          <li><a href="#ornek5"><span class="n">8</span><span>Örnek 5: clock'u Q₁ olan FF</span></a></li>
+          <li><a href="#ornek6"><span class="n">9</span><span>Örnek 6: S1–S4</span></a></li>
+          <li><a href="#alistirma"><span class="n">10</span><span>Alıştırmalar ve test</span></a></li>
+        </ol>
+      </details>
+    </nav>
+
+    <main class="content" id="icerik">
+
+<!-- ============================================================ 1 -->
+<section id="giris">
+  <h2><span class="n">1</span>İki soru tipi</h2>
+  <p class="lead">Flip-flop'lu devrelere <b>sıralı devre</b> (sequential circuit) denir: çıkış, girişlere ek olarak hafızadaki duruma da bağlıdır. Bu konuda iki tip soru var ve bu dersteki altı örneğin hepsi bunlardan birine giriyor.</p>
+  <div class="table-wrap"><table class="data left">
+    <thead><tr><th></th><th>Tasarım</th><th>Analiz</th></tr></thead>
+    <tbody>
+      <tr><td><b>Verilen</b></td><td>State diagram (ya da istenen davranış)</td><td>Devre şeması</td></tr>
+      <tr><td><b>İstenen</b></td><td>Devre</td><td>State diagram</td></tr>
+      <tr><td><b>Kullanılan tablo</b></td><td><b>Transition table</b>: Q'nun gitmesi gereken yer belli, girişi buluyoruz</td><td><b>Truth table</b>: giriş belli, Q'nun nereye gittiğini buluyoruz</td></tr>
+      <tr><td><b>Sıra</b></td><td>diyagram → tablo → harita → devre</td><td>devre → formül → tablo → diyagram</td></tr>
+      <tr><td><b>Bu dersteki örnekler</b></td><td>Örnek 1, 2, 6</td><td>Örnek 3, 4, 5</td></tr>
+    </tbody>
+  </table></div>
+  <p>Tasarım tarafını geçen dersin <a href="09-flipflop-sayici.html#tarif">6 adımıyla</a> biliyorsun. Analiz yeni ama daha kısa: 5. bölümde üç adımda anlatılıyor.</p>
+</section>
+
+<!-- ============================================================ 2 -->
+<section id="diyagram">
+  <h2><span class="n">2</span>State diagram'ı okumak</h2>
+  <p class="lead">Hoca dersi dört çeşit state diagram çizerek açmış. Hepsinde yuvarlak bir <b>durum</b>, ok da "bir sonraki clock'ta buraya geç" demek. Fark, okun üstünde ne yazdığında.</p>
+  <div class="hoca-row" style="align-items:flex-start">
+    <figure class="hoca-fig" style="max-width:300px"><img src="../assets/img/hoca/l10-cesitler.png" alt="Hocanın dört state diagram çizimi: sade, girişli, giriş ve çıkışlı, iki girişli"><figcaption>Hocanın notu: dört çeşit state diagram</figcaption></figure>
+    <ol class="steps" style="flex:1 1 300px;margin-top:.4rem">
+      <li><b>State Diagram.</b> Okların üstü boş. Her durumdan <b>tek</b> ok çıkar, her clock'ta onu izlersin: A → B → D → A… C'ye hiç ok gelmiyor. Devre C'de başlarsa bir clock sonra A'ya geçer ve bir daha C'ye dönmez.</li>
+      <li><b>State Diagram with Inputs.</b> Okun üstündeki sayı, o oku seçen <b>giriş değeri</b>. Giriş 0 ise 0 yazan oku, 1 ise 1 yazan oku izlersin.</li>
+      <li><b>with Inputs and Output.</b> Etiket <b>x/y</b> şeklinde: eğik çizginin solu giriş, sağı o ok izlenirken çıkışın değeri.</li>
+      <li><b>with 2-inputs.</b> İki giriş varsa etiket iki bit olur (00, 01, 10, 11). Bir durumdan dört ok çıkar.</li>
+    </ol>
+  </div>
+  <div class="note tip">
+    <span class="note-title">Okları saymanın kuralı</span>
+    <p>Bir durumdan <b>her giriş değeri için tam bir ok</b> çıkar. 1 giriş → 2 ok, 2 giriş → 4 ok. Kendine dönen ok da sayılır: "bu girişte durum değişmiyor" demek.</p>
+    <p>Hocanın 3. ve 4. çizimleri sadece etiketin nasıl yazıldığını gösteriyor, tam bir devre değil. Örneğin 3. çizimde A'dan x = 1 ile iki ok çıkıyor. 4. çizimde de sadece A'nın okları çizilmiş.</p>
+  </div>
+  <p>Hocanın 2. diyagramını aşağıda gezebilirsin. Kalın çizilen ok, sıradaki clock'ta izlenecek ok.</p>
+  <div class="circuit" id="c-p1"></div>
+</section>
+
+<!-- ============================================================ 3 -->
+<section id="ornek1">
+  <h2><span class="n">3</span>Örnek 1: JK ile tasarım</h2>
+  <div class="note exam">
+    <span class="note-title">Soru</span>
+    <p>Aşağıdaki state diagram'ı JK flip-flop'larla gerçekleştir (<span class="en">Let's use JK FFs</span>). Durumlar AB diye yazılmış, giriş x.</p>
+  </div>
+  <figure class="hoca-fig" style="max-width:560px"><img src="../assets/img/hoca/l10-ornek1.png" alt="Hocanın notu: 00, 01, 10, 11 durumlu state diagram, sağında A B x ve Let's use JK FFs, altında tablo"><figcaption>Hocanın notu: diyagram ve doldurulmuş tablo</figcaption></figure>
+
+  <h3>1. adım: diyagramı oku</h3>
+  <p>Dört durum var: 00, 01, 10, 11. Her birinden iki ok çıkıyor, biri x = 0, biri x = 1 için. Dikkat: <b>10'a hiç ok gelmiyor</b>. Devre ancak orada başlarsa 10'da bulunur.</p>
+  <div class="circuit" id="c-e1d"></div>
+
+  <h3>2. adım: kaç flip-flop?</h3>
+  <p>Durumlar 2 bitlik: <b>2 flip-flop</b>, A ve B. Tablonun sol tarafı A, B ve x: 2³ = 8 satır.</p>
+
+  <h3>3. ve 4. adım: tablo</h3>
+  <p>Her satırda önce diyagramdan sonraki durumu oku, sonra JK transition table'ı her flip-flop'a <b>ayrı ayrı</b> uygula. Tablo kenarda dursun:</p>
+  <div class="table-wrap"><table class="tt" style="width:auto">
+    <thead><tr><th>Q</th><th>Q<sup>+</sup></th><th class="out">J</th><th>K</th></tr></thead>
+    <tbody><tr><td>0</td><td>0</td><td class="out">0</td><td class="dc">X</td></tr><tr><td>0</td><td>1</td><td class="out one">1</td><td class="dc">X</td></tr><tr><td>1</td><td>0</td><td class="out dc">X</td><td class="one">1</td></tr><tr><td>1</td><td>1</td><td class="out dc">X</td><td>0</td></tr></tbody>
+  </table></div>
+  <div class="widget">
+    <div class="widget-head"><span class="dot" aria-hidden="true"></span><h4>Tabloyu satır satır doldur</h4></div>
+    <div class="widget-body" id="st-e1"></div>
+  </div>
+
+  <h3>5. adım: dört harita</h3>
+  <p>3 değişkenli haritalar: satır A, sütun Bx.</p>
+  <div class="kmap-grid">
+    <div class="kmap10" data-title="J<sub>A</sub>" data-names="A,B,x" data-ones="1,3" data-dcs="4,5,6,7" data-groups="x"></div>
+    <div class="kmap10" data-title="K<sub>A</sub>" data-names="A,B,x" data-ones="4,6" data-dcs="0,1,2,3" data-groups="x'"></div>
+    <div class="kmap10" data-title="J<sub>B</sub>" data-names="A,B,x" data-ones="1,4,5" data-dcs="2,3,6,7" data-groups="A|x"></div>
+    <div class="kmap10" data-title="K<sub>B</sub>" data-names="A,B,x" data-ones="2" data-dcs="0,1,4,5" data-groups="A'x'"></div>
+  </div>
+  <div class="formula chain">
+    <span>J<sub>A</sub> = x &nbsp;&nbsp;&nbsp; K<sub>A</sub> = <span class="ov">x</span></span>
+    <span>J<sub>B</sub> = A + x &nbsp;&nbsp;&nbsp; K<sub>B</sub> = <span class="ov">A</span><span class="ov">x</span></span>
+  </div>
+  <p><b>A flip-flop'una dikkat:</b> J = x, K = <span class="ov">x</span>. Bu, geçen dersteki "JK'dan D yapmak" bağlantısının aynısı. A her clock'ta x'in değerini alır. Tablodaki A<sup>+</sup> sütunu da gerçekten x sütununun aynısı.</p>
+
+  <h3>6. adım: devre</h3>
+  <p>K<sub>A</sub> ve K<sub>B</sub> için <span class="ov">x</span> lazım: x'i bir kez NOT'tan geçirip iki yerde kullan. <span class="ov">A</span> için NOT gerekmez, flip-flop'un <span class="ov">A</span> ucu zaten var.</p>
+  <div class="circuit" id="c-e1c"></div>
+  <p class="hint">Hoca kullanılmayan <span class="ov">Q</span> uçlarının yanına toprak işareti çizmiş. Bunu "bu uç kullanılmıyor" diye oku.</p>
+</section>
+
+<!-- ============================================================ 4 -->
+<section id="ornek2">
+  <h2><span class="n">4</span>Örnek 2: 7 segment sayıcı</h2>
+  <div class="note exam">
+    <span class="note-title">Soru</span>
+    <p><span class="en">Design a 7-segment display counter. It should count from 0 to 9 one-by-one, and after 9 it should reset. Let's use T FFs.</span></p>
+    <p>Yani: 0'dan 9'a birer birer sayan, 9'dan sonra 0'a dönen ve sayıyı 7 segment göstergede gösteren devre. T flip-flop kullan.</p>
+  </div>
+  <figure class="hoca-fig" style="max-width:500px"><img src="../assets/img/hoca/l10-yedi-segment.png" alt="Hocanın çizimi: Binary Counter, Binary to 7-Segment Converter ve gösterge blokları, sağda segment adları ve LED'lerle 0, 1, 2, 9, 0 sayımı"><figcaption>Hocanın notu: devre üç bloktan oluşuyor</figcaption></figure>
+  <p>Devre üç bloktan oluşuyor: <b>sayıcı</b> → <b>ikiliden 7 segmente dönüştürücü</b> → <b>gösterge</b>. Dönüştürücüyü 5. derste tasarlamıştık. Burada sadece sayıcıyı tasarlıyoruz.</p>
+  <p class="hint">Bu sefer hoca segmentlere standart adları vermiş: b sağ üstte, f sol üstte. 5. dersteki çizimde b ile f'nin yeri farklıydı. Fikir aynı.</p>
+
+  <h3>1. ve 2. adım: diyagram ve flip-flop sayısı</h3>
+  <p>Diyagram tek bir halka: 0000 → 0001 → … → 1001 → 0000. Giriş yok, okların üstü boş. En büyük sayı 9 = 1001, yani <b>4 flip-flop</b>: A (en soldaki, en büyük basamak), B, C, D. 1010–1111 arası 6 durum hiç gelmez, bunlar X.</p>
+
+  <h3>3. ve 4. adım: tablo</h3>
+  <p>T flip-flop'ta kural kısa: <b>bit değişiyorsa T = 1, değişmiyorsa T = 0</b>. Şu anki ve sonraki durumu alt alta yaz, değişen bitleri işaretle.</p>
+  <div class="widget">
+    <div class="widget-head"><span class="dot" aria-hidden="true"></span><h4>16 satırı tek tek gez</h4></div>
+    <div class="widget-body" id="st-e2"></div>
+  </div>
+
+  <h3>5. adım: dört harita</h3>
+  <p>4 değişkenli haritalar: satır AB, sütun CD. Alttaki iki satırın X'leri gruplamada çok işe yarıyor.</p>
+  <div class="kmap-grid">
+    <div class="kmap10" data-title="T<sub>A</sub>" data-names="A,B,C,D" data-ones="7,9" data-dcs="10,11,12,13,14,15" data-groups="AD|BCD"></div>
+    <div class="kmap10" data-title="T<sub>B</sub>" data-names="A,B,C,D" data-ones="3,7" data-dcs="10,11,12,13,14,15" data-groups="CD"></div>
+    <div class="kmap10" data-title="T<sub>C</sub>" data-names="A,B,C,D" data-ones="1,3,5,7" data-dcs="10,11,12,13,14,15" data-groups="A'D"></div>
+    <div class="kmap10" data-title="T<sub>D</sub>" data-names="A,B,C,D" data-ones="0,1,2,3,4,5,6,7,8,9" data-dcs="10,11,12,13,14,15" data-groups="1"></div>
+  </div>
+  <div class="formula chain">
+    <span>T<sub>A</sub> = AD + BCD &nbsp;&nbsp;&nbsp; T<sub>B</sub> = CD</span>
+    <span>T<sub>C</sub> = <span class="ov">A</span>D &nbsp;&nbsp;&nbsp; T<sub>D</sub> = 1</span>
+  </div>
+  <div class="note warn">
+    <span class="note-title">Hocanın T<sub>B</sub> haritasında 1'ler kaymış</span>
+    <div class="hoca-row" style="align-items:center">
+      <figure class="hoca-fig" style="max-width:210px"><img src="../assets/img/hoca/l10-tb.png" alt="Hocanın T_B haritası: 1'ler 0100 ve 1000 hücrelerinde, sonuç A D değil + B C değil D değil"><figcaption>Hocanın notu: T<sub>B</sub></figcaption></figure>
+      <div style="flex:1 1 260px">
+        <p style="margin-top:0">Hocanın kendi tablosunda T<sub>B</sub> = 1 olan satırlar <b>0011</b> ve <b>0111</b>: B, 3'ten 4'e ve 7'den 8'e geçerken değişiyor. Ama haritada 1'ler <b>0100</b> ve <b>1000</b> hücrelerine yazılmış, yani bir satır aşağı kaymış.</p>
+        <p style="margin-bottom:0">Doğru sonuç <b>T<sub>B</sub> = CD</b>. Hocanın A<span class="ov">D</span> + B<span class="ov">C</span><span class="ov">D</span> formülüyle sayıcı 0, 1, 2, 3, 0, 1… diye sayar, 4'e hiç ulaşmaz.</p>
+      </div>
+    </div>
+  </div>
+
+  <h3>6. adım: devre</h3>
+  <p>Hoca burada <span class="en">"Draw the circuit diagram."</span> deyip bırakmış. Tamamlanmış hali aşağıda. T<sub>D</sub> = 1 olduğu için D'nin girişi doğrudan +Vcc'ye gidiyor: D her clock'ta ters döner. Otomatik çalıştır'a bas ve göstergeyi izle.</p>
+  <div class="circuit" id="c-e2c"></div>
+  <p class="hint">Devre 1010–1111 arası bir durumda açılırsa ne olur? "Başlangıç" listesinden dene: en geç iki clock'ta normal sayıma giriyor.</p>
+</section>
+
+<!-- ============================================================ 5 -->
+<section id="analiz">
+  <h2><span class="n">5</span>Analiz: devreden diyagrama</h2>
+  <p class="lead">Şimdi yön tersine dönüyor: elimizde devre var, ne yaptığını soruyorlar. Üç adım yeterli.</p>
+  <ol class="steps">
+    <li><b>Formülleri oku.</b> Her flip-flop girişine giden kabloyu geriye doğru takip et, kapılardan formülünü yaz. Örneğin J'ye bir AND geliyorsa ve AND'in girişleri Q ile x ise J = Qx.</li>
+    <li><b>Tabloyu doldur.</b> Sola Q'ların ve girişlerin bütün kombinasyonlarını yaz. Her satırda formüllere değerleri koyup flip-flop girişlerini hesapla. Sonra flip-flop'un <b>truth table</b>'ından Q<sup>+</sup>'yı bul.</li>
+    <li><b>Diyagramı çiz.</b> Tablonun her satırı bir ok: <b>Q → Q<sup>+</sup></b>, okun üstüne o satırdaki giriş.</li>
+  </ol>
+  <div class="note warn">
+    <span class="note-title">Hangi tablo?</span>
+    <p>Analizde girişleri biliyorsun ve Q'nun nereye gideceğini soruyorsun: bu <b>truth table</b>'ın sorusu. Transition table burada <b>kullanılmaz</b>. Tasarımla karıştırmamak için tabloya bakmadan önce kendine sor: "Q<sup>+</sup>'yı mı arıyorum, girişi mi?"</p>
+  </div>
+</section>
+
+<!-- ============================================================ 6 -->
+<section id="ornek3">
+  <h2><span class="n">6</span>Örnek 3: tek JK</h2>
+  <figure class="hoca-fig" style="max-width:560px"><img src="../assets/img/hoca/l10-ornek3.png" alt="Hocanın notu: bir JK flip-flop, J'de AND, K'de OR kapısı, x girişi ve LED. Sağda J = Qx, K = Q değil + x değil, tablo ve iki durumlu diyagram"><figcaption>Hocanın notu: devre, formüller, tablo ve diyagram</figcaption></figure>
+
+  <h3>1. adım: formüller</h3>
+  <p>J'ye bir AND gidiyor, girişleri Q ve x. K'ye bir OR gidiyor, girişleri <span class="ov">Q</span> ve <span class="ov">x</span> (x'in NOT'tan geçmiş hali). Hocanın deyişiyle <span class="en">"Q depends on J and K"</span>:</p>
+  <div class="formula chain"><span><span class="m">J = Qx</span> &nbsp;&nbsp;&nbsp; <span class="m">K = <span class="ov">Q</span> + <span class="ov">x</span></span></span></div>
+
+  <h3>2. adım: tablo</h3>
+  <div class="table-wrap"><table class="tt">
+    <thead><tr><th>Q</th><th>x</th><th class="out">J</th><th>K</th><th class="txt">JK tablosu</th><th class="out">Q<sup>+</sup></th></tr></thead>
+    <tbody>
+      <tr><td>0</td><td>0</td><td class="out">0</td><td class="one">1</td><td class="txt">reset</td><td class="out">0</td></tr>
+      <tr><td>0</td><td>1</td><td class="out">0</td><td class="one">1</td><td class="txt">reset</td><td class="out">0</td></tr>
+      <tr><td>1</td><td>0</td><td class="out">0</td><td class="one">1</td><td class="txt">reset</td><td class="out">0</td></tr>
+      <tr><td>1</td><td>1</td><td class="out one">1</td><td>0</td><td class="txt">set</td><td class="out one">1</td></tr>
+    </tbody>
+  </table></div>
+  <p>Örneğin ilk satır: Q = 0, x = 0 → J = 0·0 = 0, K = 1 + 1 = 1 → JK tablosunda 01 reset → Q<sup>+</sup> = 0.</p>
+
+  <h3>3. adım: diyagram</h3>
+  <p>Satırları ok olarak çiz. Q = 0 satırlarının ikisi de 0'a gidiyor: 0'dan "0,1" etiketli tek bir kendine dönen ok. Q = 1 iken x = 0 → 0'a, x = 1 → 1'de kal.</p>
+  <div class="circuit" id="c-e3"></div>
+  <p class="answer">Devre ne yapıyor? Q = 1 iken x = 1 kaldıkça 1'de duruyor. x bir kez 0 olunca Q 0'a düşüyor ve <b>bir daha 1'e çıkamıyor</b>, çünkü Q = 0 iken J = Q·x her zaman 0.</p>
+</section>
+
+<!-- ============================================================ 7 -->
+<section id="ornek4">
+  <h2><span class="n">7</span>Örnek 4: iki T</h2>
+  <figure class="hoca-fig" style="max-width:500px"><img src="../assets/img/hoca/l10-ornek4.png" alt="Hocanın çizdiği devre: iki T flip-flop, x girişi, NOT, AND ve OR kapıları, iki LED"><figcaption>Hocanın notu: devre</figcaption></figure>
+
+  <h3>1. adım: formüller</h3>
+  <p>T₁'e bir OR gidiyor: girişlerinden biri doğrudan x, öteki Q₁ ile Q₂'nin AND'i. T₂'ye bir AND gidiyor: girişleri <span class="ov">x</span> ve Q₁.</p>
+  <div class="formula chain"><span><span class="m">T₁ = x + Q₁Q₂</span> &nbsp;&nbsp;&nbsp; <span class="m">T₂ = <span class="ov">x</span>Q₁</span></span></div>
+
+  <h3>2. adım: tablo</h3>
+  <p>İki flip-flop ve bir giriş: 8 satır. Hoca Q<sup>+</sup> sütunlarını en sola yazmış, burada en sağda. Sıra fark etmez.</p>
+  <div class="widget">
+    <div class="widget-head"><span class="dot" aria-hidden="true"></span><h4>Her satırı hesapla</h4></div>
+    <div class="widget-body" id="st-e4"></div>
+  </div>
+
+  <h3>3. adım: diyagram</h3>
+  <p>8 satır = 8 ok. Hocanın çizdiği diyagramla aynı çıkıyor.</p>
+  <div class="circuit" id="c-e4"></div>
+</section>
+
+<!-- ============================================================ 8 -->
+<section id="ornek5">
+  <h2><span class="n">8</span>Örnek 5: clock'u Q₁ olan flip-flop</h2>
+  <p class="lead">Hoca bu devreyi çizip bırakmış, çözümünü yazmamış. Aşağıdaki çözüm bizim. Devrenin tek farkı var ama çok önemli: <b>ikinci flip-flop'un clock'u CLK değil, Q₁</b>.</p>
+  <figure class="hoca-fig" style="max-width:500px"><img src="../assets/img/hoca/l10-ornek5.png" alt="Hocanın çizdiği devre: iki JK flip-flop. Birincinin J'sine x, K'sine x değil, clock'una CLK bağlı. Q1 ikincinin clock girişine gidiyor. İkincinin J'sine x, K'sine kendi Q değil çıkışı bağlı"><figcaption>Hocanın notu: CLK yalnızca ilk flip-flop'a giriyor</figcaption></figure>
+
+  <h3>1. adım: formüller ve clock'lar</h3>
+  <p>Analize başlamadan önce her flip-flop için şunu sor: <b>bunun clock'u nereden geliyor?</b></p>
+  <div class="table-wrap"><table class="data left">
+    <thead><tr><th></th><th>Girişler</th><th>Clock</th><th>Davranış</th></tr></thead>
+    <tbody>
+      <tr><td><b>FF Q₁</b></td><td>J₁ = x, K₁ = <span class="ov">x</span></td><td>CLK</td><td>J ve K hep birbirinin tersi → JK'dan D yapılmış hali: <b>Q₁<sup>+</sup> = x</b></td></tr>
+      <tr><td><b>FF Q₂</b></td><td>J₂ = x, K₂ = <span class="ov">Q₂</span></td><td><b>Q₁</b></td><td>Yalnızca <b>Q₁ 0'dan 1'e çıktığında</b> çalışır</td></tr>
+    </tbody>
+  </table></div>
+  <p>FF Q₂'nin davranışını iki durumda düşün:</p>
+  <ul>
+    <li><b>Q₂ = 0</b> ise K₂ = 1. J₂ = x: x = 1 → toggle → 1, x = 0 → reset → 0. Kısaca Q₂<sup>+</sup> = x.</li>
+    <li><b>Q₂ = 1</b> ise K₂ = 0. x = 1 → set → 1, x = 0 → koru → 1. Kısaca Q₂<sup>+</sup> = 1.</li>
+  </ul>
+  <p>Q₁ ancak Q₁ = 0 iken x = 1 gelince 0'dan 1'e çıkar. O anda x = 1 olduğu için FF Q₂ her durumda <b>1 olur</b>.</p>
+
+  <h3>2. adım: tablo</h3>
+  <div class="table-wrap"><table class="tt">
+    <thead><tr><th>Q₁</th><th>Q₂</th><th>x</th><th class="out">Q₁<sup>+</sup></th><th class="txt">Q₁ 0→1 mi?</th><th class="out">Q₂<sup>+</sup></th></tr></thead>
+    <tbody>
+      <tr><td>0</td><td>0</td><td>0</td><td class="out">0</td><td class="txt">hayır</td><td class="out">0</td></tr>
+      <tr><td>0</td><td>0</td><td>1</td><td class="out one">1</td><td class="txt"><b class="yes">evet</b></td><td class="out one">1</td></tr>
+      <tr><td>0</td><td>1</td><td>0</td><td class="out">0</td><td class="txt">hayır</td><td class="out one">1</td></tr>
+      <tr><td>0</td><td>1</td><td>1</td><td class="out one">1</td><td class="txt"><b class="yes">evet</b></td><td class="out one">1</td></tr>
+      <tr><td>1</td><td>0</td><td>0</td><td class="out">0</td><td class="txt">hayır (1→0)</td><td class="out">0</td></tr>
+      <tr><td>1</td><td>0</td><td>1</td><td class="out one">1</td><td class="txt">hayır (1'de kaldı)</td><td class="out">0</td></tr>
+      <tr><td>1</td><td>1</td><td>0</td><td class="out">0</td><td class="txt">hayır (1→0)</td><td class="out one">1</td></tr>
+      <tr><td>1</td><td>1</td><td>1</td><td class="out one">1</td><td class="txt">hayır (1'de kaldı)</td><td class="out one">1</td></tr>
+    </tbody>
+  </table></div>
+  <p>"Hayır" yazan satırlarda FF Q₂'ye kenar gelmiyor, Q₂ olduğu gibi kalıyor.</p>
+
+  <h3>3. adım: diyagram</h3>
+  <div class="circuit" id="c-e5"></div>
+  <p class="answer">Devre ne yapıyor? Q₁ (LED D₁) her clock'ta x'i kopyalıyor. Q₂ (LED D₂) ise "x hiç 1 oldu mu?" sorusunun cevabını tutuyor: bir kez yandıktan sonra söndürmenin yolu yok.</p>
+  <div class="note warn">
+    <span class="note-title">Bu devreyi farklı yapan şey</span>
+    <p>Şimdiye kadarki devrelerde bütün flip-flop'lar aynı clock'la, aynı anda çalışıyordu. Bu devrede FF Q₂ ancak FF Q₁'in çıkışı 0'dan 1'e çıkınca çalışıyor. Bu yüzden tabloya "Q₁ 0→1 mi?" sütunu ekledik. Böyle bir soruda her flip-flop'un clock'unu ayrı ayrı kontrol et.</p>
+  </div>
+</section>
+
+<!-- ============================================================ 9 -->
+<section id="ornek6">
+  <h2><span class="n">9</span>Örnek 6: S1–S4</h2>
+  <div class="note exam">
+    <span class="note-title">Soru</span>
+    <p><span class="en">Draw the circuit with JK FFs.</span> Durumların kodları: S1 = 00, S2 = 01, S3 = 10, S4 = 11. Okların üstünde x/y yazıyor.</p>
+  </div>
+  <figure class="hoca-fig" style="max-width:560px"><img src="../assets/img/hoca/l10-ornek6.png" alt="Hocanın çizdiği S1, S2, S3, S4 durumlu diyagram, okların üstünde 0/0, 1/1 gibi etiketler, yanında durum kodları ve input x, output y"><figcaption>Hocanın notu: diyagram ve durum kodları</figcaption></figure>
+
+  <h3>Önce etiketi doğru oku</h3>
+  <p>S1'e bak: x = 1 ile <b>iki</b> ok çıkıyor. Biri 1/1 (S1'de kal), öteki 1/0 (S2'ye git). Hangisinin izleneceğini x tek başına söyleyemiyor, y'ye de bakmak gerekiyor.</p>
+  <p>Hoca bu yüzden y'yi <b>ikinci giriş</b> gibi kullanmış: okun seçimi x ve y'nin ikisine birlikte bağlı. Tablonun sol tarafında y de bir sütun. 2. bölümdeki "2-inputs" diyagramı gibi düşün: x/y etiketi iki bitlik bir giriş.</p>
+
+  <h3>1. adım: diyagram</h3>
+  <p>x ve y'yi ayarlayıp clock ver. Bazı kombinasyonlarda kalın ok çıkmıyor: diyagramda o kombinasyon için ok yok.</p>
+  <div class="circuit" id="c-e6d"></div>
+
+  <h3>2–4. adım: tablo</h3>
+  <p>2 flip-flop (A, B) ve iki değişken (y, x): 2⁴ = <b>16 satır</b>. Hocanın sütun sırası y, A, B, x. Diyagramda olmayan kombinasyonların satırı tamamen X.</p>
+  <div class="widget">
+    <div class="widget-head"><span class="dot" aria-hidden="true"></span><h4>16 satırı tek tek gez</h4></div>
+    <div class="widget-body" id="st-e6"></div>
+  </div>
+
+  <h3>5. adım: dört harita</h3>
+  <p>Satır yA, sütun Bx. X çok olduğu için gruplar büyük çıkıyor.</p>
+  <div class="kmap-grid">
+    <div class="kmap10" data-title="J<sub>A</sub>" data-names="y,A,B,x" data-ones="0,10" data-dcs="3,4,5,6,7,8,11,12,13,14,15" data-groups="B'x'|yB"></div>
+    <div class="kmap10" data-title="K<sub>A</sub>" data-names="y,A,B,x" data-ones="7,13,15" data-dcs="0,1,2,3,4,8,9,10,11,12,14" data-groups="y|Bx"></div>
+    <div class="kmap10" data-title="J<sub>B</sub>" data-names="y,A,B,x" data-ones="0,1,13" data-dcs="2,3,4,6,7,8,10,11,12,14,15" data-groups="y'A'|yA"></div>
+    <div class="kmap10" data-title="K<sub>B</sub>" data-names="y,A,B,x" data-ones="6,10,15" data-dcs="0,1,3,4,5,8,9,11,12,13,14" data-groups="y|Ax'"></div>
+  </div>
+  <div class="formula chain">
+    <span>J<sub>A</sub> = <span class="ov">B</span><span class="ov">x</span> + yB &nbsp;&nbsp;&nbsp; K<sub>A</sub> = y + Bx</span>
+    <span>J<sub>B</sub> = <span class="ov">y</span><span class="ov">A</span> + yA = y ⊙ A &nbsp;&nbsp;&nbsp; K<sub>B</sub> = y + A<span class="ov">x</span></span>
+  </div>
+  <p>J<sub>B</sub>'deki iki grup, "y ile A aynı" demek: XNOR (2. ders).</p>
+  <div class="note warn">
+    <span class="note-title">Hocanın K<sub>B</sub> haritasında bir hücre kaymış</span>
+    <div class="hoca-row" style="align-items:center">
+      <figure class="hoca-fig" style="max-width:200px"><img src="../assets/img/hoca/l10-kb.png" alt="Hocanın K_B haritası: üst satırda 01 sütununda 0, 10 sütununda X, sonuç x değil + y"><figcaption>Hocanın notu: K<sub>B</sub></figcaption></figure>
+      <div style="flex:1 1 260px">
+        <p style="margin-top:0">Hocanın tablosunda y = 0, A = 0, B = 1, x = 0 satırı (S2, x/y = 0/0) <b>K<sub>B</sub> = 0</b>. Bu 0 haritada Bx = <b>10</b> sütununa yazılmalıydı. Hoca onu 01 sütununa yazmış, 10'a X koymuş.</p>
+        <p style="margin-bottom:0">Hocanın sonucu <span class="ov">x</span> + y bu yüzden o hücreyi 1 yapıyor. Devre S2'de 0/0 gelince S2'de kalacağına S1'e gidiyor. Doğrusu <b>K<sub>B</sub> = y + A<span class="ov">x</span></b>.</p>
+      </div>
+    </div>
+  </div>
+
+  <h3>6. adım: devre</h3>
+  <p>Hoca A'nın kapılarını turuncu, B'ninkileri yeşil çizmiş. Aşağıda düzeltilmiş K<sub>B</sub> ile tam devre var. x ve y'yi ayarlayıp clock ver, diyagramda aynı oku izle.</p>
+  <div class="circuit" id="c-e6"></div>
+</section>
+
+<!-- ============================================================ 10 -->
+<section id="alistirma">
+  <h2><span class="n">10</span>Alıştırmalar ve test</h2>
+  <h3>Çözümlü alıştırmalar</h3>
+  <p>Önce kâğıtta çöz, sonra aç.</p>
+  <ol class="exercises">
+    <li>6 durumlu, 2 girişli bir state diagram var. Durumlar ikili sayıyla numaralanacak. Kaç flip-flop gerekir, her durumdan kaç ok çıkar?
+      <details class="solution"><summary>Çözümü göster</summary><p>6 durum için 0–5 arası numara lazım: 5 = 101, 3 bit → <b>3 flip-flop</b>. 2 girişin 4 kombinasyonu var → her durumdan <b>4 ok</b>.</p></details></li>
+    <li>2. bölümdeki girişli diyagramda A'dasın. x sırasıyla 0, 1, 0, 1 iken dört clock geliyor. Nerede biter?
+      <details class="solution"><summary>Çözümü göster</summary><p>A —0→ E —1→ D —0→ C —1→ C. Cevap: <b>C</b>.</p></details></li>
+    <li>Analiz: tek bir D flip-flop, girişi <span class="m">D = x ⊕ Q</span>. Diyagramı çiz. Bu devre hangi flip-flop gibi davranır?
+      <details class="solution"><summary>Çözümü göster</summary>
+      <div class="table-wrap"><table class="tt"><thead><tr><th>Q</th><th>x</th><th class="out">D</th><th class="out">Q<sup>+</sup></th></tr></thead><tbody><tr><td>0</td><td>0</td><td class="out">0</td><td class="out">0</td></tr><tr><td>0</td><td>1</td><td class="out one">1</td><td class="out one">1</td></tr><tr><td>1</td><td>0</td><td class="out one">1</td><td class="out one">1</td></tr><tr><td>1</td><td>1</td><td class="out">0</td><td class="out">0</td></tr></tbody></table></div>
+      <p>x = 0 → Q aynı kalıyor, x = 1 → ters dönüyor. Bu bir <b>T flip-flop</b>, girişi x. Diyagram: 0 ve 1, ikisinde de x = 0 ile kendine dönen ok, x = 1 ile karşıya giden ok.</p></details></li>
+    <li>Analiz: JK flip-flop, <span class="m">J = x</span>, <span class="m">K = 1</span>. Diyagramı çiz.
+      <details class="solution"><summary>Çözümü göster</summary>
+      <p>Q = 0: J = x, K = 1 → x = 0 reset (0), x = 1 toggle (1). Q = 1: K = 1 → x = 0 reset (0), x = 1 toggle (0). Yani 1'den her durumda 0'a dönülüyor.</p>
+      <p>Diyagram: 0 —0→ 0, 0 —1→ 1, 1 —0,1→ 0. Devre x = 1 iken 0, 1, 0, 1 diye yanıp sönüyor.</p></details></li>
+    <li>7 segment sayıcıda hocanın formülü T<sub>B</sub> = A<span class="ov">D</span> + B<span class="ov">C</span><span class="ov">D</span> kullanılırsa sayıcı 0'dan başlayınca ne sayar?
+      <details class="solution"><summary>Çözümü göster</summary><p>0, 1, 2 normal. 3'te (0011) T<sub>B</sub> = 0 çıkıyor, B 1 olamıyor. T<sub>C</sub> = T<sub>D</sub> = 1 olduğu için 0011 → 0000. Sayıcı <b>0, 1, 2, 3, 0, 1, …</b> diye döner. Bu yüzden formülü bulduktan sonra bir iki satırı mutlaka dene.</p></details></li>
+    <li>Aynı 0–9 sayıcısını D flip-flop'larla tasarla.
+      <details class="solution"><summary>Çözümü göster</summary><p>D flip-flop'ta D = Q<sup>+</sup>: tablonun "sonraki durum" sütunları doğrudan D'ler. Haritalardan (10–15 X):</p>
+      <div class="formula chain"><span><span class="m">DA = A<span class="ov">D</span> + BCD</span> &nbsp;&nbsp; <span class="m">DB = B<span class="ov">C</span> + B<span class="ov">D</span> + <span class="ov">B</span>CD</span></span><span><span class="m">DC = C<span class="ov">D</span> + <span class="ov">A</span><span class="ov">C</span>D</span> &nbsp;&nbsp; <span class="m">DD = <span class="ov">D</span></span></span></div>
+      <p>T'li çözüm daha kısa: T, sayıcılarda genelde daha az kapı ister.</p></details></li>
+    <li>Örnek 5'teki devre 00'da başlıyor. x sırasıyla 1, 0, 0, 1 iken dört clock geliyor. Her clock'tan sonra Q₁Q₂ ne olur?
+      <details class="solution"><summary>Çözümü göster</summary><p>00 —1→ 11 (Q₁ 0→1, Q₂ de 1 oldu) —0→ 01 —0→ 01 —1→ 11. Cevap: <b>11, 01, 01, 11</b>.</p></details></li>
+    <li>Tasarım: 2 bitlik bir sayıcı. x = 0 iken dursun, x = 1 iken 0, 1, 2, 3, 0… diye saysın. JK flip-flop kullan.
+      <details class="solution"><summary>Çözümü göster</summary>
+      <p>Durumlar AB. x = 0 → her durum kendine dönüyor. x = 1 → bir sonraki sayı. JK transition table'ı uygula: x = 0 satırlarında J'ler ve K'ler 0 ya da X, x = 1 satırlarında B her seferinde ters dönüyor, A ise B = 1 iken ters dönüyor.</p>
+      <div class="formula chain"><span><span class="m">JA = KA = Bx</span> &nbsp;&nbsp;&nbsp; <span class="m">JB = KB = x</span></span></div>
+      <p>J ile K'nin hep eşit olması tesadüf değil: her flip-flop ya kalıyor ya ters dönüyor. Bu, JK'nın T gibi kullanılması.</p></details></li>
+  </ol>
+
+  <h3>Sınırsız test</h3>
+  <div class="widget" id="w-quiz">
+    <div class="widget-head"><span class="dot" aria-hidden="true"></span><h4>Rastgele soru üretici</h4></div>
+    <div class="widget-body">
+      <div class="controls" style="margin-bottom:.6rem">
+        <div class="field"><label for="quiz-topic">Konu</label>
+          <select id="quiz-topic">
+            <option value="all">Hepsi karışık</option>
+            <option value="diag">State diagram'da yol izleme</option>
+            <option value="count">Flip-flop ve ok sayısı</option>
+            <option value="jk">Tasarım tablosu: J ve K</option>
+            <option value="analiz">Analiz: sonraki durum</option>
+            <option value="bcd">7 segment sayıcı: T değerleri</option>
+          </select></div>
+        <button class="btn ghost" type="button" id="quiz-new">Yeni soru</button>
+        <span class="quiz-score" id="quiz-score">0 / 0 doğru</span>
+      </div>
+      <div class="quiz-q" id="quiz-q"></div>
+      <div id="quiz-input"></div>
+      <div id="quiz-fb" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <nav class="lesson-nav" aria-label="Dersler arası geçiş">
+    <a href="09-flipflop-sayici.html">Önceki: Flip Flops and Counters</a>
+    <a href="11-register-hata.html">Sonraki: Shift Registers and Error Detection</a>
+  </nav>
+</section>
+
+    </main>
+  </div>
+
+  <script src="../assets/js/core.js"></script>
+  <script src="../assets/js/ui.js"></script>
+  <script src="../assets/js/kmap.js"></script>
+  <script src="../assets/js/lesson10.js"></script>
+</body>
+</html>

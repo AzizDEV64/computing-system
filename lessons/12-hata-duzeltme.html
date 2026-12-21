@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Error Detection and Error Correction | YAM205</title>
+  <meta name="description" content="Ders 12: Hamming kodunda parity bitlerinin değerini hesaplama, syndrome ile bozuk biti bulup düzeltme, iki hatada Hamming'in yanılması, SECDED ve checksum. Etkileşimli araçlar ve test.">
+  <link rel="icon" href="../favicon.ico" sizes="any">
+  <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
+  <meta name="theme-color" content="#0E3B30">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body data-lesson="12">
+  <a class="skip" href="#icerik">İçeriğe geç</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../index.html"><span class="brand-chip" aria-hidden="true"></span>YAM205</a>
+      <span class="crumb">Ders 12 / 12 <strong>Error Detection and Error Correction</strong></span>
+      <span class="spacer"></span>
+      <button class="icon-btn" type="button" data-theme-toggle>Koyu tema</button>
+    </div>
+  </header>
+
+  <div class="lesson-head">
+    <div class="lesson-head-inner">
+      <p class="kicker">Ders 12, 7 Aralık 2026</p>
+      <h1>Error Detection and Error Correction</h1>
+      <p>Geçen derste parity "bir şey bozuldu" diyebiliyordu ama <b>neyin</b> bozulduğunu söyleyemiyordu. Bu derste Hamming kodunu tamamlayıp bozulan biti <b>bulacak ve düzelteceğiz</b>. Sonra iki hatayı da fark eden SECDED'i ve internette kullanılan checksum'ı göreceğiz.</p>
+      <ul class="covers" aria-label="Bu dersin konuları">
+        <li>Parity grupları</li>
+        <li>Parity bitlerinin değeri</li>
+        <li>Syndrome</li>
+        <li>İki hata</li>
+        <li>SECDED</li>
+        <li>Checksum</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="layout">
+    <nav class="toc" aria-label="Bu dersin bölümleri">
+      <details>
+        <summary>Bölümler</summary>
+        <ol>
+          <li><a href="#giris"><span class="n">1</span><span>Bulmak ve düzeltmek</span></a></li>
+          <li><a href="#gruplar"><span class="n">2</span><span>Hangi parity hangi bitlere bakar?</span></a></li>
+          <li><a href="#deger"><span class="n">3</span><span>Parity bitlerinin değeri</span></a></li>
+          <li><a href="#sendrom"><span class="n">4</span><span>Syndrome: bozuk bit nerede?</span></a></li>
+          <li><a href="#iki-hata"><span class="n">5</span><span>İki hata olursa</span></a></li>
+          <li><a href="#secded"><span class="n">6</span><span>SECDED</span></a></li>
+          <li><a href="#checksum"><span class="n">7</span><span>Checksum</span></a></li>
+          <li><a href="#alistirma"><span class="n">8</span><span>Alıştırmalar ve test</span></a></li>
+        </ol>
+      </details>
+    </nav>
+
+    <main class="content" id="icerik">
+
+<!-- ============================================================ 1 -->
+<section id="giris">
+  <h2><span class="n">1</span>Hatayı bulmak ve düzeltmek</h2>
+  <p class="lead">Veri bir yerden bir yere giderken bitlerden biri bozulabilir. İki ayrı iş var: hatanın olduğunu <b>fark etmek</b> (error detection) ve bozulan biti bulup <b>düzeltmek</b> (error correction).</p>
+  <p>Hoca bu derste dört yöntemi sıralamış. İlki geçen dersten tanıdık, diğerleri yeni:</p>
+  <div class="table-wrap"><table class="data left">
+    <thead><tr><th>Yöntem</th><th>Ne yapar?</th></tr></thead>
+    <tbody>
+      <tr><td><b>Single parity check</b></td><td>Tek bir parity biti. Hata var mı, onu söyler. Yerini bilemez.</td></tr>
+      <tr><td><b>Hamming kodu</b></td><td>Birkaç parity biti. Tek bir hatanın <b>yerini bulur</b>, böylece düzeltilebilir.</td></tr>
+      <tr><td><b>SECDED</b></td><td>Hamming + bir parity biti daha. Tek hatayı düzeltir, iki hatayı fark eder.</td></tr>
+      <tr><td><b>Checksum</b></td><td>Mesajın parçalarını toplar. İnternette büyük dosyaları kontrol etmekte kullanılır.</td></tr>
+    </tbody>
+  </table></div>
+  <figure class="hoca-fig" style="max-width:340px"><img src="../assets/img/hoca/l12-algoritmalar.png" alt="Hocanın listesi: Algorithms: 1) Single Parity check 2) Hamming code 3) SECDED 4) Checksum (internet) 5) CRC (can fix two errors)"><figcaption>Hocanın notu: algoritmalar</figcaption></figure>
+  <p>Listenin sonundaki <b>CRC</b>'yi hoca sadece adıyla anmış. CRC de bir hata algılama yöntemi. Tek parity'den ve checksum'dan çok daha fazla hata türünü yakalar, ağlarda ve dosya formatlarında yaygın kullanılır. Bu derste ayrıntısına girmiyoruz.</p>
+  <p class="hint">Hocanın notunda "CRC can fix two errors" yazıyor. CRC aslında hatayı <b>yakalamak</b> için tasarlanmış. Hata bulununca genelde mesaj yeniden istenir.</p>
+</section>
+
+<!-- ============================================================ 2 -->
+<section id="gruplar">
+  <h2><span class="n">2</span>Hangi parity hangi bitlere bakar?</h2>
+  <p class="lead">Geçen dersten hatırlatma: bitler 1'den numaralanır. <b>2'nin kuvveti</b> olan konumlar (1, 2, 4, 8, 16…) parity bitlerine, aradakiler veri bitlerine ayrılır. Şimdi sıra şu soruda: her parity biti <b>hangi bitleri</b> kontrol ediyor?</p>
+  <p>Hoca bunun için konum numaralarını ikili yazmış. Kural şu:</p>
+  <ul>
+    <li>İkili yazılışın <b>en sağ</b> biti 1 olan konumlar <b>P₁</b>'in grubunda: 1, 3, 5, 7, 9, 11…</li>
+    <li>Sağdan <b>ikinci</b> biti 1 olanlar <b>P₂</b>'nin grubunda: 2, 3, 6, 7, 10, 11…</li>
+    <li>Sağdan <b>üçüncü</b> biti 1 olanlar <b>P₄</b>'ün grubunda: 4, 5, 6, 7, 12, 13…</li>
+    <li>Sağdan <b>dördüncü</b> biti 1 olanlar <b>P₈</b>'in grubunda: 8, 9, 10, 11, 12…</li>
+  </ul>
+  <div class="hoca-row">
+    <figure class="hoca-fig" style="max-width:250px"><img src="../assets/img/hoca/l12-ikili.png" alt="Hocanın tablosu: Decimal 0'dan 12'ye, yanında BCD olarak 0000, 0001, 0010, 0011, 0100, 0101, 0110, 0111. Altında Hamming (7,3)"><figcaption>Hocanın notu: konum numaraları ikili</figcaption></figure>
+    <figure class="hoca-fig" style="max-width:330px"><img src="../assets/img/hoca/l12-gruplar.png" alt="Hocanın listesi: P1: 1, 3, 5, 7, 9... P2: 2, 3, 6, 7... P4: 4, 5, 6, 7... P8: 8, 9, 10, 11, 12..."><figcaption>Hocanın notu: parity grupları</figcaption></figure>
+  </div>
+  <p>Tersinden bakınca: bir konumu hangi parity'lerin kontrol ettiğini bulmak için numarasını ikili yaz, 1 olan basamaklara bak.</p>
+  <ul>
+    <li><b>5</b> = 0101 → P₄ ve P₁</li>
+    <li><b>6</b> = 0110 → P₄ ve P₂</li>
+    <li><b>7</b> = 0111 → P₄, P₂ ve P₁</li>
+  </ul>
+  <p>Parity bitinin kendisi de grubundadır: 1 = 0001 sadece P₁'e, 4 = 0100 sadece P₄'e aittir. Bu yüzden parity bitleri birbirine karışmaz.</p>
+  <div class="widget" id="w-groups">
+    <div class="widget-head"><span class="dot" aria-hidden="true"></span><h4>Dene: bir parity'ye ya da bir konuma bas</h4></div>
+    <div class="widget-body"></div>
+  </div>
+  <div class="note tip">
+    <span class="note-title">Hocanın yazımı: Hamming (7,3)</span>
+    <p>Hoca 4 veri bitli kodu <b>Hamming (7,3)</b> diye yazıyor: toplam 7 bit, bunların 3'ü parity. Kitaplarda ikinci sayı çoğu zaman <b>veri biti</b> sayısıdır, aynı kod orada Hamming (7,4) diye geçer. Hangi yazım kullanılırsa kullanılsın kod aynı: 4 veri biti, 3 parity biti.</p>
+  </div>
+</section>
+
+<!-- ============================================================ 3 -->
+<section id="deger">
+  <h2><span class="n">3</span>Parity bitlerinin değeri</h2>
+  <p class="lead">Her parity biti, kendi grubundaki 1'lerin sayısını anlaşılan pariteye tamamlar. Yani geçen dersteki tek parity bitinin aynısı, sadece bütün mesaj yerine <b>kendi grubuna</b> bakıyor.</p>
+  <ol class="steps">
+    <li>Kutuları diz: 2'nin kuvveti olan konumlara P, kalanlara veri bitleri.</li>
+    <li>Her parity için grubundaki <b>veri bitlerinde</b> kaç tane 1 olduğunu say.</li>
+    <li>Even parity: sayı tekse P = 1, çiftse P = 0. Odd parity'de tam tersi.</li>
+  </ol>
+
+  <h3>Örnek 1: 1101, odd parity</h3>
+  <p>Hoca: <span class="en">"4-bit data need 3 parity bits. Data is 1101, odd parity."</span> Kutular: P₁ P₂ D₁ P₄ D₂ D₃ D₄. Veri bitleri D'lere sırayla iner: D₁ = 1, D₂ = 1, D₃ = 0, D₄ = 1.</p>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>Parity</th><th>Gruptaki veri konumları</th><th>Oradaki bitler</th><th>1 sayısı</th><th>Odd için P</th></tr></thead>
+    <tbody>
+      <tr><td><b>P₁</b></td><td>3, 5, 7</td><td class="m">1, 1, 1</td><td>3, tek</td><td><b>0</b></td></tr>
+      <tr><td><b>P₂</b></td><td>3, 6, 7</td><td class="m">1, 0, 1</td><td>2, çift</td><td><b>1</b></td></tr>
+      <tr><td><b>P₄</b></td><td>5, 6, 7</td><td class="m">1, 0, 1</td><td>2, çift</td><td><b>1</b></td></tr>
+    </tbody>
+  </table></div>
+  <p class="answer">Gönderilecek mesaj: <span class="m">0111101</span> (P₁ P₂ D₁ P₄ D₂ D₃ D₄)</p>
+  <figure class="hoca-fig" style="max-width:360px"><img src="../assets/img/hoca/l12-ornek1.png" alt="Hocanın notu: Ex1, 4-bit data need 3 parity bits, data is 1101, odd parity. Kutular P1 P2 D1 P4 D2 D3 D4 = 0 1 1 1 1 0 1, altında her parity grubu için renkli yıldızlar. Message: 0111101"><figcaption>Hocanın notu: her renkli yıldız satırı bir parity grubu</figcaption></figure>
+  <p>Hocanın yıldızları gruplanmayı gösteriyor: mor satır P₁'in, pembe satır P₂'nin, açık pembe satır P₄'ün grubu.</p>
+
+  <h3>Örnek 2: 13 bit, even parity</h3>
+  <p>Veri <span class="m">1101110111101</span>, 13 bit. 13 veri biti için 5 parity biti gerekir (2⁵ = 32 ≥ 13 + 5 + 1): P₁, P₂, P₄, P₈, P₁₆. Toplam 18 kutu.</p>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>Parity</th><th>Gruptaki veri konumları</th><th>1 sayısı</th><th>Even için P</th></tr></thead>
+    <tbody>
+      <tr><td><b>P₁</b></td><td>3, 5, 7, 9, 11, 13, 15, 17</td><td>6, çift</td><td><b>0</b></td></tr>
+      <tr><td><b>P₂</b></td><td>3, 6, 7, 10, 11, 14, 15, 18</td><td>6, çift</td><td><b>0</b></td></tr>
+      <tr><td><b>P₄</b></td><td>5, 6, 7, 12, 13, 14, 15</td><td>6, çift</td><td><b>0</b></td></tr>
+      <tr><td><b>P₈</b></td><td>9, 10, 11, 12, 13, 14, 15</td><td>6, çift</td><td><b>0</b></td></tr>
+      <tr><td><b>P₁₆</b></td><td>17, 18</td><td>1, tek</td><td><b>1</b></td></tr>
+    </tbody>
+  </table></div>
+  <p class="answer">Mesaj: <span class="m">001010101101111101</span>, 18 bit: 13 veri, 5 parity.</p>
+  <figure class="hoca-fig" style="max-width:640px"><img src="../assets/img/hoca/l12-ornek2.png" alt="Hocanın notu: Ex2, Data 1101110111101, Algorithm Hamming code, Parity Even. 18 kutu P1'den D13'e, altında beş satır yıldız. Message: 001010101101111101, altında Hamming notu"><figcaption>Hocanın notu: 18 kutu ve beş yıldız satırı</figcaption></figure>
+  <p class="hint">P₁₆'nın grubu 16'dan 31'e kadar uzanıyor. Ama mesaj 18 bitte bittiği için gruptaki veri bitleri sadece 17 ve 18.</p>
+
+  <div class="widget" id="w-encode">
+    <div class="widget-head"><span class="dot" aria-hidden="true"></span><h4>Dene: veriyi kodla, bir parity'ye basıp grubunu gör</h4></div>
+    <div class="widget-body"></div>
+  </div>
+</section>
+
+<!-- ============================================================ 4 -->
+<section id="sendrom">
+  <h2><span class="n">4</span>Syndrome: bozuk bit nerede?</h2>
+  <p class="lead">Şimdi alıcının tarafına geçelim. Alıcı her parity grubunu <b>parity biti dahil</b> yeniden sayar. Grup anlaşmaya uyuyorsa o parity için <b>0</b>, uymuyorsa <b>1</b> yazar.</p>
+  <p>Bu 0 ve 1'ler <b>…, P₈, P₄, P₂, P₁</b> sırasıyla yan yana konunca bir ikili sayı çıkar. Adı <b>syndrome</b>.</p>
+  <ul>
+    <li><b>Syndrome = 0</b>: bütün gruplar tutuyor, iletimde hata yok.</li>
+    <li><b>Syndrome = N</b>: N'inci bit bozuk. O biti ters çevir, mesaj düzelir. <b>Ama bu sadece tek bir hata varsa doğru.</b></li>
+  </ul>
+
+  <h3>Hocanın örneği</h3>
+  <p>Gönderilen <span class="m">0111101</span> (1. örnek, odd parity). Alıcıya <span class="m">0111001</span> geliyor. Alıcı hangi bitin bozulduğunu bilmiyor, grupları sayıyor:</p>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>Grup</th><th>Konumlar</th><th>Gelen bitler</th><th>1 sayısı</th><th>Anlaşma: tek</th></tr></thead>
+    <tbody>
+      <tr><td><b>P₁</b></td><td>1, 3, 5, 7</td><td class="m">0, 1, 0, 1</td><td>2, çift</td><td>uymuyor → <b>1</b></td></tr>
+      <tr><td><b>P₂</b></td><td>2, 3, 6, 7</td><td class="m">1, 1, 0, 1</td><td>3, tek</td><td>uyuyor → <b>0</b></td></tr>
+      <tr><td><b>P₄</b></td><td>4, 5, 6, 7</td><td class="m">1, 0, 0, 1</td><td>2, çift</td><td>uymuyor → <b>1</b></td></tr>
+    </tbody>
+  </table></div>
+  <p class="formula"><span class="m">Syndrome = P₄ P₂ P₁ = (101)₂ = 5</span></p>
+  <p class="answer">5. bit ters çevrilmeli: <span class="m">0111001 → 0111101</span>. Gönderilen mesaja geri döndük.</p>
+  <figure class="hoca-fig" style="max-width:640px"><img src="../assets/img/hoca/l12-sendrom.png" alt="Hocanın notu: Hamming Parity check. 0111101, Hamming (7,3), odd. Recieved message 0111001. Syndrome: ..., P8, P4, P2, P1. Sağda P1: 1, P2: 0, P4: 1, P4 P2 P1 = (101)2 = 5, 5th bit must be inverted. Altta: if syndrome is 0, there is no transmission error. If syndrome is N, there is an error at the Nth bit, only if there is a single error."><figcaption>Hocanın notu: syndrome</figcaption></figure>
+
+  <h3>Neden işe yarıyor?</h3>
+  <p>Bir bit bozulunca, o biti içeren her grubun tek/çift durumu değişir, diğer gruplar etkilenmez. 5. bit hangi gruplarda? 5 = 101 → P₄ ve P₁. Demek ki 5. bit bozulunca <b>tam olarak</b> P₄ ve P₁ grupları bozulur ve syndrome 101 = 5 çıkar. Gruplar ikili yazılışa göre kurulduğu için syndrome her zaman bozuk bitin numarasını verir.</p>
+  <div class="widget" id="w-receive">
+    <div class="widget-head"><span class="dot" aria-hidden="true"></span><h4>Dene: yolda bit boz, alıcının ne dediğine bak</h4></div>
+    <div class="widget-body"></div>
+  </div>
+</section>
+
+<!-- ============================================================ 5 -->
+<section id="iki-hata">
+  <h2><span class="n">5</span>İki hata olursa</h2>
+  <p class="lead">Aynı mesaj, ama bu sefer yolda <b>iki</b> bit bozuluyor: 3. ve 5. bitler. Alıcıya <span class="m">0101001</span> geliyor.</p>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>Grup</th><th>Konumlar</th><th>Gelen bitler</th><th>1 sayısı</th><th>Anlaşma: tek</th></tr></thead>
+    <tbody>
+      <tr><td><b>P₁</b></td><td>1, 3, 5, 7</td><td class="m">0, 0, 0, 1</td><td>1, tek</td><td>uyuyor → <b>0</b></td></tr>
+      <tr><td><b>P₂</b></td><td>2, 3, 6, 7</td><td class="m">1, 0, 0, 1</td><td>2, çift</td><td>uymuyor → <b>1</b></td></tr>
+      <tr><td><b>P₄</b></td><td>4, 5, 6, 7</td><td class="m">1, 0, 0, 1</td><td>2, çift</td><td>uymuyor → <b>1</b></td></tr>
+    </tbody>
+  </table></div>
+  <p>Syndrome <span class="m">(110)₂ = 6</span>. Hamming "6. bit bozuk" diyor, ama bozulanlar 3 ve 5! Hoca: <span class="en">"didn't detect the bit correctly!"</span> Alıcı 6. biti çevirirse mesajda üç yanlış bit olur.</p>
+  <figure class="hoca-fig" style="max-width:360px"><img src="../assets/img/hoca/l12-iki-hata.png" alt="Hocanın notu: suppose recieved message was 0101001, iki bit changed. P1: 0, P2: 1, P4: 1. Syndrome (110)2 = 6. didn't detect the bit correctly!"><figcaption>Hocanın notu: iki hata, yanlış konum</figcaption></figure>
+  <h3>6 nereden geldi?</h3>
+  <p>3 = 011 bozulunca P₂ ve P₁ grupları bozulur. 5 = 101 bozulunca P₄ ve P₁ grupları bozulur. P₁ iki kez bozulduğu için <b>düzelir</b>. Geriye P₄ ve P₂ kalır: 110 = 6. Yani iki hatada syndrome, iki konumun ikili yazılışlarının <b>XOR</b>'u olur:</p>
+  <p class="formula"><span class="m">011 ⊕ 101 = 110 = 6</span></p>
+  <div class="note warn">
+    <span class="note-title">Hamming'in sınırı</span>
+    <p>Hamming kodu tek hatayı bulur ve düzeltir. İki hatada syndrome yine sıfırdan farklı çıkar ama <b>yanlış bir konumu</b> gösterir. Alıcı bunun tek hata mı iki hata mı olduğunu ayırt edemez. Bu sorunu SECDED çözüyor.</p>
+  </div>
+</section>
+
+<!-- ============================================================ 6 -->
+<section id="secded">
+  <h2><span class="n">6</span>SECDED</h2>
+  <p class="lead">Çözüm basit: Hamming mesajının sonuna bir parity biti daha ekle, <b>P₀</b>. P₀ gruplara değil <b>bütün bitlere</b> bakar, geçen dersteki tek parity biti gibi.</p>
+  <p>Adı açılımından geliyor: <b>S</b>ingle <b>E</b>rror <b>C</b>orrection, <b>D</b>ouble <b>E</b>rror <b>D</b>etection. Tek hatayı düzelt, çift hatayı yakala.</p>
+
+  <h3>Hocanın örneği: 101110, even parity</h3>
+  <p>6 veri biti için 4 parity biti gerekiyor: P₁, P₂, P₄, P₈. Kutular: P₁ P₂ D₁ P₄ D₂ D₃ D₄ P₈ D₅ D₆, sonra P₀.</p>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>Parity</th><th>Gruptaki veri konumları</th><th>Oradaki bitler</th><th>1 sayısı</th><th>Even için P</th></tr></thead>
+    <tbody>
+      <tr><td><b>P₁</b></td><td>3, 5, 7, 9</td><td class="m">1, 0, 1, 1</td><td>3, tek</td><td><b>1</b></td></tr>
+      <tr><td><b>P₂</b></td><td>3, 6, 7, 10</td><td class="m">1, 1, 1, 0</td><td>3, tek</td><td><b>1</b></td></tr>
+      <tr><td><b>P₄</b></td><td>5, 6, 7</td><td class="m">0, 1, 1</td><td>2, çift</td><td><b>0</b></td></tr>
+      <tr><td><b>P₈</b></td><td>9, 10</td><td class="m">1, 0</td><td>1, tek</td><td><b>1</b></td></tr>
+      <tr><td><b>P₀</b></td><td>ilk 10 bitin hepsi</td><td class="m">1110011110</td><td>7, tek</td><td><b>1</b></td></tr>
+    </tbody>
+  </table></div>
+  <p class="answer">Mesaj: <span class="m">1110011110 1</span> = <span class="m">11100111101</span></p>
+  <figure class="hoca-fig" style="max-width:360px"><img src="../assets/img/hoca/l12-secded.png" alt="Hocanın notu: Algorithm: SECDED. Data: 101110, Algorithm SECDED, Parity Even. Kutular P1 P2 D1 P4 D2 D3 D4 P8 D5 D6 P0 = 1 1 1 0 0 1 1 1 1 0 1. Message: 11100111101"><figcaption>Hocanın notu: P₀ en sonda</figcaption></figure>
+
+  <h3>Alıcı nasıl karar verir?</h3>
+  <p>Alıcı iki şeye bakıyor: syndrome sıfır mı, ve P₀ (bütün mesajın paritesi) tutuyor mu?</p>
+  <div class="table-wrap"><table class="data left h12-decide">
+    <thead><tr><th></th><th>P₀ doğru</th><th>P₀ yanlış</th></tr></thead>
+    <tbody>
+      <tr><th>Syndrome = 0</th><td><b>Hata yok.</b> Mesaj sağlam.</td><td><b>P₀'ın kendisi bozuk.</b> Diğer bitler sağlam.</td></tr>
+      <tr><th>Syndrome ≠ 0</th><td><b>İki hata.</b> Düzeltilemez, mesaj yeniden istenir.</td><td><b>Tek hata.</b> Syndrome'un gösterdiği biti çevir.</td></tr>
+    </tbody>
+  </table></div>
+  <figure class="hoca-fig" style="max-width:340px"><img src="../assets/img/hoca/l12-karar.png" alt="Hocanın notu: Parity check for SECDED. 1) syndrome = 0, P0 = correct, correct. 2) syndrome ≠ 0, P0 = correct, two errors. 3) syndrome = 0, P0 = incorrect, P0 incorrect. 4) syndrome ≠ 0, P0 = incorrect, one error."><figcaption>Hocanın notu: dört durum</figcaption></figure>
+  <p>Kilit satır "syndrome ≠ 0, P₀ doğru". Neden iki hata? Bir bit bozulunca 1'lerin toplam sayısı bir değişir ve P₀ bozulur. İki bit bozulunca toplam ya iki değişir ya hiç değişmez: tek/çift durumu aynı kalır, <b>P₀ doğru çıkar</b>. Ama gruplar bozulduğu için syndrome sıfır olmaz. Bu ikisi bir aradaysa tek açıklama iki hata.</p>
+
+  <div class="widget" id="w-secded">
+    <div class="widget-head"><span class="dot" aria-hidden="true"></span><h4>Dene: SECDED alıcısı</h4></div>
+    <div class="widget-body"></div>
+  </div>
+
+  <h3>Hocanın soruları</h3>
+  <div class="note exam">
+    <span class="note-title">Soru 1</span>
+    <p><span class="en">Transmitted message: 101110111. Recieved msg: 110110111. What is syndrome and parity?</span></p>
+  </div>
+  <p>2. ve 3. bitler değişmiş. Hocanın hesabıyla syndrome <span class="m">(010)₂ = 2</span>, sıfır değil. P₀ ise doğru: bir bit 0'dan 1'e, öbürü 1'den 0'a dönmüş, iki mesajda da 7 tane 1 var.</p>
+  <p class="answer">Syndrome ≠ 0, P₀ doğru → <b>iki hata</b>. Hoca: <span class="en">"this means we have 2 errors."</span></p>
+  <figure class="hoca-fig" style="max-width:380px"><img src="../assets/img/hoca/l12-soru1.png" alt="Hocanın notu: ex) transmitted message 101110111, recieved msg 110110111, iki bitin altında yıldız. What is syndrome and parity? Syndrome: P1 = 0, P2 = 1, P4 = 0. Syndrom = (010)2 = 2. P0 = correct. This means we have 2 errors."><figcaption>Hocanın notu: 1. soru</figcaption></figure>
+  <p class="hint">Bu sorudaki gönderilen mesaj (101110111) kendi içinde geçerli bir Hamming kodu değil. O yüzden grupları tek tek sayınca hocanın syndrome değerini tekrar elde edemiyoruz. Sınavda önemli olan karar adımı: syndrome sıfır değil ve P₀ doğruysa iki hata.</p>
+  <div class="note exam">
+    <span class="note-title">Soru 2</span>
+    <p><span class="en">Transmitted msg: 1011101. Parity: odd, Algorithm: SECDED. Syndrome = 4, P₀ incorrect. What is the recieved msg?</span></p>
+  </div>
+  <p>Syndrome ≠ 0 ve P₀ yanlış: tablonun "tek hata" hücresi. Bozuk bit syndrome'un gösterdiği <b>4. bit</b>. Gönderilende 4. bit 1, demek ki alıcıya 0 gelmiş.</p>
+  <p class="answer">Gelen mesaj: <span class="m">1010101</span></p>
+  <figure class="hoca-fig" style="max-width:380px"><img src="../assets/img/hoca/l12-soru2.png" alt="Hocanın notu: ex) transmitted msg 1011101, Parity: odd, Algorithm: SECDED. Syndrome = 4, P0 incorrect. What is the recieved msg?? Cevap 1010101, dördüncü bitin altında yıldız"><figcaption>Hocanın notu: 2. soru</figcaption></figure>
+</section>
+
+<!-- ============================================================ 7 -->
+<section id="checksum">
+  <h2><span class="n">7</span>Checksum</h2>
+  <p class="lead">Son yöntem bambaşka bir fikir: parity saymak yerine mesajın parçalarını <b>toplamak</b>. Hoca: <span class="en">"checksum algorithm is used in the internet. It checks whether the transmission of large files is done correctly."</span></p>
+  <ol class="steps">
+    <li>Mesajı eşit parçalara böl (4 bit, 8 bit… bilgisayarda hep 2'nin kuvveti).</li>
+    <li>Parçaları ikili olarak topla.</li>
+    <li>Toplam parça boyunu aşarsa soldan taşan biti (<b>overflow</b>) alıp sağa, toplamın kendisine ekle.</li>
+    <li>Sonucun <b>birler tümleyenini</b> al: her biti ters çevir. Bu checksum.</li>
+    <li>Mesajı checksum'la birlikte gönder.</li>
+  </ol>
+
+  <h3>Hocanın örneği: 10110111, 4 bitlik checksum</h3>
+  <p>Parçalar <span class="m">1011</span> ve <span class="m">0111</span>.</p>
+  <div class="formula chain">
+    <span class="m">1011 + 0111 = 10010</span>
+    <span class="m">taşan 1'i ekle: 0010 + 1 = 0011</span>
+    <span class="m">birler tümleyeni: 0011 → 1100</span>
+  </div>
+  <p class="answer">Checksum <span class="m">1100</span>. Gönderilen: <span class="m">10110111</span> ve <span class="m">1100</span>.</p>
+  <h3>Alıcı ne yapar?</h3>
+  <p>Alıcı mesajın parçalarını <b>ve checksum'ı</b> aynı şekilde toplar:</p>
+  <div class="formula chain">
+    <span class="m">1011 + 0111 = 10010 → 0010 + 1 = 0011</span>
+    <span class="m">0011 + 1100 = 1111</span>
+  </div>
+  <p>Sonuç <b>1111</b>, yani bütün bitler 1. Hoca: <span class="en">"we must get this result."</span> Sebep basit: checksum, toplamın tam tersi. Bir sayıya tersini ekleyince her basamakta 1 + 0 çıkar. Sonuç 1111 değilse yolda bir şey bozulmuş.</p>
+  <div class="hoca-row">
+    <figure class="hoca-fig" style="max-width:330px"><img src="../assets/img/hoca/l12-checksum-fikir.png" alt="Hocanın notu: Algorithm: CHECKSUM. In computers, checking the number of bits is in powers of 2. Checksum algorithm is used in the internet. It checks whether the transmission of large files is done correctly."><figcaption>Hocanın notu: checksum</figcaption></figure>
+    <figure class="hoca-fig" style="max-width:330px"><img src="../assets/img/hoca/l12-checksum.png" alt="Hocanın notu: let msg = 10110111, let's do a 4-bit checksum. 1011 + 0111 = 10010, add the overflow bit: 0010 + 1 = 0011, take 1's complement: 1100. Send it along with checksum: 10110111 (1100). Reciever will add the parts: 1011 + 0111 + 1100 = 1111, we must get this result."><figcaption>Hocanın notu: hesap ve alıcının kontrolü</figcaption></figure>
+  </div>
+  <div class="widget" id="w-checksum">
+    <div class="widget-head"><span class="dot" aria-hidden="true"></span><h4>Dene: checksum hesapla, yolda boz</h4></div>
+    <div class="widget-body"></div>
+  </div>
+  <div class="note warn">
+    <span class="note-title">Checksum neyi kaçırır?</span>
+    <p>Checksum hatanın yerini söylemez, sadece "bozuldu" der. Bazı hataları da göremez: örneğin iki parçada <b>aynı sütundaki</b> bitlerden biri 0'dan 1'e, öbürü 1'den 0'a dönerse toplam değişmez. Yukarıdaki araçta 1011'in ilk bitini ve 0111'in ilk bitini birlikte bozup dene.</p>
+  </div>
+
+  <h3>Dört yöntem yan yana</h3>
+  <div class="table-wrap"><table class="data left">
+    <thead><tr><th>Yöntem</th><th>Tek hata</th><th>İki hata</th></tr></thead>
+    <tbody>
+      <tr><td><b>Single parity</b></td><td>fark eder, yerini bilemez</td><td>göremez</td></tr>
+      <tr><td><b>Hamming</b></td><td>yerini bulur, düzeltir</td><td>fark eder ama yanlış biti gösterir</td></tr>
+      <tr><td><b>SECDED</b></td><td>yerini bulur, düzeltir</td><td>iki hata olduğunu anlar, düzeltemez</td></tr>
+      <tr><td><b>Checksum</b></td><td>fark eder, yerini bilemez</td><td>çoğu zaman fark eder</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- ============================================================ 8 -->
+<section id="alistirma">
+  <h2><span class="n">8</span>Alıştırmalar ve test</h2>
+  <h3>Çözümlü alıştırmalar</h3>
+  <p>Önce kâğıtta çöz, sonra aç.</p>
+  <ol class="exercises">
+    <li>11. konumdaki biti hangi parity bitleri kontrol eder?
+      <details class="solution"><summary>Çözümü göster</summary><p>11 = 1011 → <b>P₈, P₂ ve P₁</b>.</p></details></li>
+    <li>1011 verisini even parity ile Hamming koduna çevir.
+      <details class="solution"><summary>Çözümü göster</summary><p>Kutular P₁ P₂ 1 P₄ 0 1 1. P₁: 3, 5, 7 → 1, 0, 1 → iki tane 1 → P₁ = 0. P₂: 3, 6, 7 → 1, 1, 1 → üç → P₂ = 1. P₄: 5, 6, 7 → 0, 1, 1 → iki → P₄ = 0. Mesaj: <b>0110011</b>.</p></details></li>
+    <li>Even parity'de anlaşılmış. Alıcıya 0110111 geldi. Hata var mı, varsa düzelt.
+      <details class="solution"><summary>Çözümü göster</summary><p>P₁ grubu (1, 3, 5, 7): 0, 1, 1, 1 → üç → uymuyor → 1. P₂ (2, 3, 6, 7): 1, 1, 1, 1 → dört → uyuyor → 0. P₄ (4, 5, 6, 7): 0, 1, 1, 1 → üç → uymuyor → 1. Syndrome 101 = 5. 5. biti çevir: <b>0110011</b> (2. alıştırmanın mesajı).</p></details></li>
+    <li>11 bitlik bir veri için kaç parity biti gerekir, mesaj toplam kaç bit olur?
+      <details class="solution"><summary>Çözümü göster</summary><p>P = 4 → 2⁴ = 16 ≥ 11 + 4 + 1 = 16, tutuyor. <b>4 parity biti, toplam 15 bit</b>. Hocanın yazımıyla Hamming (15,4), kitap yazımıyla Hamming (15,11).</p></details></li>
+    <li>7 bitlik bir Hamming mesajında 2. ve 7. bitler bozuluyor. Syndrome kaç çıkar, alıcı ne yapar?
+      <details class="solution"><summary>Çözümü göster</summary><p>010 ⊕ 111 = 101 = <b>5</b>. Alıcı 5. biti bozuk sanıp çevirir: artık üç yanlış bit var (2, 5, 7). SECDED olsaydı P₀ doğru çıkacağı için iki hata olduğu anlaşılırdı.</p></details></li>
+    <li>SECDED'de syndrome 3 ve P₀ doğru çıktı. Alıcı ne yapmalı?
+      <details class="solution"><summary>Çözümü göster</summary><p>Syndrome ≠ 0, P₀ doğru → <b>iki hata</b>. 3. biti çevirmemeli, mesajın yeniden gönderilmesini istemeli.</p></details></li>
+    <li>SECDED'de syndrome 0 ama P₀ yanlış. Hangi bit bozuk?
+      <details class="solution"><summary>Çözümü göster</summary><p>Hiçbir grup bozulmamış, sadece bütün mesajın paritesi tutmuyor: bozulan <b>P₀'ın kendisi</b>. Veri sağlam.</p></details></li>
+    <li>11001010 mesajının 4 bitlik checksum'ını bul.
+      <details class="solution"><summary>Çözümü göster</summary><p>1100 + 1010 = 10110 → taşan 1'i ekle: 0110 + 1 = 0111 → tümleyen: <b>1000</b>. Kontrol: 1100 + 1010 + 1000 → 0111 + 1000 = 1111.</p></details></li>
+    <li>Alıcıya 11001011 mesajı ve 1000 checksum'ı geldi. Mesaj sağlam mı?
+      <details class="solution"><summary>Çözümü göster</summary><p>1100 + 1011 = 10111 → 0111 + 1 = 1000. 1000 + 1000 = 10000 → 0000 + 1 = 0001. Sonuç 1111 değil → <b>bozulmuş</b>.</p></details></li>
+  </ol>
+
+  <h3>Sınırsız test</h3>
+  <div class="widget" id="w-quiz">
+    <div class="widget-head"><span class="dot" aria-hidden="true"></span><h4>Rastgele soru üretici</h4></div>
+    <div class="widget-body">
+      <div class="controls" style="margin-bottom:.6rem">
+        <div class="field"><label for="quiz-topic">Konu</label>
+          <select id="quiz-topic">
+            <option value="all">Hepsi karışık</option>
+            <option value="grup">Parity grupları</option>
+            <option value="kodla">Hamming kodlama</option>
+            <option value="sendrom">Syndrome</option>
+            <option value="secded">SECDED kararı</option>
+            <option value="checksum">Checksum</option>
+          </select></div>
+        <button class="btn ghost" type="button" id="quiz-new">Yeni soru</button>
+        <span class="quiz-score" id="quiz-score">0 / 0 doğru</span>
+      </div>
+      <div class="quiz-q" id="quiz-q"></div>
+      <div id="quiz-input"></div>
+      <div id="quiz-fb" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <nav class="lesson-nav" aria-label="Dersler arası geçiş">
+    <a href="11-register-hata.html">Önceki: Shift Registers and Error Detection</a>
+    <a href="../index.html">Ders listesine dön</a>
+  </nav>
+</section>
+
+    </main>
+  </div>
+
+  <script src="../assets/js/core.js"></script>
+  <script src="../assets/js/ui.js"></script>
+  <script src="../assets/js/lesson12.js"></script>
+</body>
+</html>

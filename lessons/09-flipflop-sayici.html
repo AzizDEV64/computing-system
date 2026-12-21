@@ -1,0 +1,646 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Flip Flops and Counters | YAM205</title>
+  <meta name="description" content="Ders 9: RS, JK, D ve T flip-flop, truth table ve transition table, JK zamanlama diyagramı, state diagram ile devre tasarımı, 3 LED örneği ve kontrollü sayıcı. Etkileşimli devreler ve test.">
+  <link rel="icon" href="../favicon.ico" sizes="any">
+  <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
+  <meta name="theme-color" content="#0E3B30">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body data-lesson="09">
+  <a class="skip" href="#icerik">İçeriğe geç</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../index.html"><span class="brand-chip" aria-hidden="true"></span>YAM205</a>
+      <span class="crumb">Ders 9 / 12 <strong>Flip Flops and Counters</strong></span>
+      <span class="spacer"></span>
+      <button class="icon-btn" type="button" data-theme-toggle>Koyu tema</button>
+    </div>
+  </header>
+
+  <div class="lesson-head">
+    <div class="lesson-head-inner">
+      <p class="kicker">Ders 9, 9 Kasım 2026</p>
+      <h1>Flip Flops and Counters</h1>
+      <p>Geçen derste bir biti hatırlayan devreyi kurduk. Bu derste dört çeşit flip-flop tanıyacağız ve onlarla <b>kendi kendine adım adım ilerleyen</b> devreler tasarlayacağız: sırayla yanan LED'ler ve bir sayıcı.</p>
+      <ul class="covers" aria-label="Bu dersin konuları">
+        <li>Transition table</li>
+        <li>JK flip-flop</li>
+        <li>D ve T flip-flop</li>
+        <li>JK zamanlama diyagramı</li>
+        <li>State diagram</li>
+        <li>3 LED örneği</li>
+        <li>Sayıcı tasarımı</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="layout">
+    <nav class="toc" aria-label="Bu dersin bölümleri">
+      <details>
+        <summary>Bölümler</summary>
+        <ol>
+          <li><a href="#iki-tablo"><span class="n">1</span><span>Q, Q<sup>+</sup> ve iki tablo</span></a></li>
+          <li><a href="#rs"><span class="n">2</span><span>RS ve transition table</span></a></li>
+          <li><a href="#jk"><span class="n">3</span><span>JK flip-flop</span></a></li>
+          <li><a href="#jk-zaman"><span class="n">4</span><span>JK zamanlama diyagramı</span></a></li>
+          <li><a href="#d"><span class="n">5</span><span>D flip-flop</span></a></li>
+          <li><a href="#t"><span class="n">6</span><span>T flip-flop</span></a></li>
+          <li><a href="#dort"><span class="n">7</span><span>Dört flip-flop yan yana</span></a></li>
+          <li><a href="#tarif"><span class="n">8</span><span>Tasarımın 6 adımı</span></a></li>
+          <li><a href="#led"><span class="n">9</span><span>Örnek: 3 LED</span></a></li>
+          <li><a href="#sayici"><span class="n">10</span><span>Sayıcılar</span></a></li>
+          <li><a href="#kontrol"><span class="n">11</span><span>Örnek: 1'er / 2'şer sayıcı</span></a></li>
+          <li><a href="#baglanti"><span class="n">12</span><span>Draw Connections</span></a></li>
+          <li><a href="#alistirma"><span class="n">13</span><span>Alıştırmalar ve test</span></a></li>
+        </ol>
+      </details>
+    </nav>
+
+    <main class="content" id="icerik">
+
+<!-- ============================================================ 1 -->
+<section id="iki-tablo">
+  <h2><span class="n">1</span><span>Q, Q<sup>+</sup> ve iki tablo</span></h2>
+  <p class="lead">Bu dersin tamamı iki sembol ve iki tablo üzerine kurulu. Önce bunları oturtalım, gerisi çok daha kolay gelecek.</p>
+  <p>Flip-flop bir biti saklar ve yalnızca <b>clock kenarında</b> değişir. O yüzden iki andan bahsetmemiz gerekiyor:</p>
+  <ul>
+    <li><b>Q</b>: clock kenarından <b>önceki</b> değer, yani şu an saklanan bit. Adı <span class="en">present state</span> (şu anki durum).</li>
+    <li><b>Q<sup>+</sup></b>: clock kenarından <b>sonraki</b> değer. Adı <span class="en">next state</span> (sonraki durum).</li>
+  </ul>
+  <div class="circuit">
+    <div class="circuit-head"><h4>Q ve Q<sup>+</sup> aynı kablonun iki anı</h4></div>
+    <div class="circuit-svg"><svg id="svg-qq" role="img" aria-label="Clock dalgası ve Q çıkışı. Her yükselen kenarın soluna Q, sağına Q artı yazılmış."></svg></div>
+    <div class="circuit-foot">Her kesikli çizgi bir yükselen kenar. Çizginin solundaki değere Q, sağındaki değere Q<sup>+</sup> diyoruz. Bir sonraki kenara gelince eski Q<sup>+</sup> yeni Q olur.</div>
+  </div>
+  <div class="note warn">
+    <span class="note-title">En sık karışan nokta</span>
+    <p>Q<sup>+</sup> devrede ayrı bir uç <b>değil</b>. Devrede tek bir Q çıkışı var. Q<sup>+</sup>, "aynı Q'nun bir clock sonraki hali" demek. Hoca aynı şeyi iki yazımla gösteriyor: <b>Q, Q<sup>+</sup></b> ve <b>Q(n), Q(n+1)</b>. İkisi aynı.</p>
+  </div>
+
+  <h3>İki tablo, iki ayrı soru</h3>
+  <div class="table-wrap"><table class="data left">
+    <thead><tr><th></th><th>Truth table</th><th>Transition table</th></tr></thead>
+    <tbody>
+      <tr><td><b>Soru</b></td><td>Girişlere bunu verdim, <b>Q ne olur?</b></td><td>Q'nun şuradan şuraya gitmesini istiyorum, <b>girişlere ne vermeliyim?</b></td></tr>
+      <tr><td><b>Bildiğin</b></td><td>Girişler</td><td>Q ve Q<sup>+</sup></td></tr>
+      <tr><td><b>Bulduğun</b></td><td>Q<sup>+</sup></td><td>Girişler</td></tr>
+      <tr><td><b>Nerede lazım</b></td><td>Var olan devreyi çözerken, zamanlama diyagramında</td><td>Yeni devre <b>tasarlarken</b></td></tr>
+    </tbody>
+  </table></div>
+  <p>Bir otomat gibi düşün. Truth table: "3 numaraya basarsam ne düşer?" Transition table: "Su istiyorum, kaç numaraya basmalıyım?" Aynı makine, soru ters yönden soruluyor. Bu yüzden transition table'ı <b>ezberlemene gerek yok</b>, truth table'dan her zaman çıkarabilirsin. Nasıl yapıldığını şimdi göreceğiz.</p>
+  <p class="hint">İngilizce kitaplarda transition table'ın adı genelde "excitation table" diye geçer.</p>
+</section>
+
+<!-- ============================================================ 2 -->
+<section id="rs">
+  <h2><span class="n">2</span>RS flip-flop ve transition table</h2>
+  <p class="lead">RS flip-flop'u geçen dersten biliyoruz: S = 1 set eder, R = 1 reset eder, ikisi 0 ise Q korunur, ikisi 1 ise istenmeyen durum.</p>
+  <div data-ff="RS"></div>
+  <p>Girişi değiştirdiğinde Q'nun hemen değişmediğine dikkat et. Flip-flop, girişlere sadece clock kenarında bakıyor.</p>
+
+  <h3>Transition table nasıl çıkarılır?</h3>
+  <p>Q'nun yapabileceği yalnızca dört hareket var: 0'da kalmak, 0'dan 1'e çıkmak, 1'den 0'a inmek, 1'de kalmak. Her hareket için truth table'a bakıp "bunu hangi satırlar yapıyor?" diye soruyoruz.</p>
+  <div class="example">
+    <div class="example-head"><h4>Transition Table of RS FF</h4><span class="src">Hocanın tablosu</span></div>
+    <div class="example-body">
+      <ol class="steps">
+        <li><b>0 → 0.</b> Q zaten 0 ve 0 kalsın. İki yol var: hiçbir şey yapma (R = 0, S = 0) ya da reset et (R = 1, S = 0). İkisinde de <b>S = 0</b>. R ise 0 da olur 1 de → <b>R = X</b>.</li>
+        <li><b>0 → 1.</b> Q'yu 1 yapan tek satır set: <b>R = 0, S = 1</b>.</li>
+        <li><b>1 → 0.</b> Q'yu 0 yapan tek satır reset: <b>R = 1, S = 0</b>.</li>
+        <li><b>1 → 1.</b> İki yol var: koru (R = 0, S = 0) ya da set et (R = 0, S = 1). İkisinde de <b>R = 0</b>, S fark etmez → <b>S = X</b>.</li>
+      </ol>
+      <div class="hoca-row">
+        <div class="table-wrap" style="flex:0 1 auto"><table class="tt">
+          <thead><tr><th>Q</th><th>Q<sup>+</sup></th><th class="out">R</th><th>S</th></tr></thead>
+          <tbody>
+            <tr><td>0</td><td>0</td><td class="out dc">X</td><td>0</td></tr>
+            <tr><td>0</td><td>1</td><td class="out">0</td><td class="one">1</td></tr>
+            <tr><td>1</td><td>0</td><td class="out one">1</td><td>0</td></tr>
+            <tr><td>1</td><td>1</td><td class="out">0</td><td class="dc">X</td></tr>
+          </tbody>
+        </table></div>
+        <figure class="hoca-fig" style="max-width:420px"><img src="../assets/img/hoca/l9-transition.png" alt="Hocanın el yazısıyla RS transition table'ı, solda Q ve Q artı, sağda Q(n) ve Q(n+1) yazımıyla"><figcaption>Hocanın notu: aynı tablo, iki ayrı yazımla</figcaption></figure>
+      </div>
+    </div>
+  </div>
+  <div class="note warn">
+    <span class="note-title">Buradaki X, geçen dersteki X değil</span>
+    <p>Geçen dersin zamanlama diyagramında hoca X'i "istenmeyen durum" için kullanmıştı. Transition table'daki <b>X = don't care</b>: "bu girişe 0 da versen 1 de versen geçiş gerçekleşir". Bu X'ler bizim için <b>iyi haber</b>, çünkü Karnaugh haritasında grupları büyütmeye yarayacaklar (5. ders).</p>
+  </div>
+  <div data-trans="RS"></div>
+</section>
+
+<!-- ============================================================ 3 -->
+<section id="jk">
+  <h2><span class="n">3</span>JK flip-flop</h2>
+  <p class="lead">RS'nin bir kusuru vardı: R = S = 1 yasak. JK, aynı flip-flop'un bu kusuru giderilmiş hali. 11 satırı artık yasak değil, işe yarayan bir hareket: <b>toggle</b>, yani Q'yu ters çevir.</p>
+  <p>Hocanın verdiği eşleşme: <b>J ⇒ S</b> (set) ve <b>K ⇒ R</b> (reset). Yani RS'yi biliyorsan JK'nın üç satırını zaten biliyorsun.</p>
+  <div data-ff="JK"></div>
+  <p>J = K = 1 yapıp art arda clock ver. Q her kenarda 0, 1, 0, 1 diye değişir.</p>
+  <div class="note warn">
+    <span class="note-title">01 ve 10 satırları neden RS'dekinin tersi gibi?</span>
+    <p>Çünkü harflerin sırası farklı. RS tablosunda önce <b>reset</b> girişi (R) yazılıyor, JK tablosunda önce <b>set</b> girişi (J). RS'de "01" S = 1 demek, JK'da "01" K = 1 demek. Satır numarasını ezberleme, hangi harfin 1 olduğuna bak: <b>J ve S set eder, K ve R reset eder</b>.</p>
+  </div>
+  <div class="note warn">
+    <span class="note-title">Hocanın JK tablosunu deftere geçirirken</span>
+    <div class="hoca-row" style="align-items:center">
+      <figure class="hoca-fig" style="max-width:230px"><img src="../assets/img/hoca/l9-jk-tablo.png" alt="Hocanın el yazısıyla JK truth table'ı, son satırda Q değil ve 0 yazıyor"><figcaption>Hocanın notu</figcaption></figure>
+      <p style="flex:1 1 240px;margin:0">Son satırın <span class="ov">Q</span> sütununda 0 yazıyor. Doğrusu <b>Q</b>: toggle'da iki çıkış yer değiştirir. Q'nun yeni değeri <span class="ov">Q</span> ise, <span class="ov">Q</span> çıkışının yeni değeri de Q olur. İki çıkış her zaman birbirinin tersidir.</p>
+    </div>
+  </div>
+
+  <h3>JK'nın transition table'ı</h3>
+  <p>Aynı yöntem: her geçiş için truth table'da işe yarayan satırları bul. Bu sefer <b>her geçişi iki satır</b> yapabiliyor, çünkü toggle da işin içinde.</p>
+  <div class="example">
+    <div class="example-head"><h4>Transition Table of JK FF</h4><span class="src">Hocanın tablosu</span></div>
+    <div class="example-body">
+      <ol class="steps">
+        <li><b>0 → 0.</b> Koru (00) ya da reset (01). J ikisinde de 0, K değişiyor → <b>J = 0, K = X</b>.</li>
+        <li><b>0 → 1.</b> Set (10) ya da toggle (11). J ikisinde de 1 → <b>J = 1, K = X</b>.</li>
+        <li><b>1 → 0.</b> Reset (01) ya da toggle (11). K ikisinde de 1 → <b>J = X, K = 1</b>.</li>
+        <li><b>1 → 1.</b> Koru (00) ya da set (10). K ikisinde de 0 → <b>J = X, K = 0</b>.</li>
+      </ol>
+      <div class="table-wrap"><table class="tt">
+        <thead><tr><th>Q</th><th>Q<sup>+</sup></th><th class="out">J</th><th>K</th><th class="help">Yapan satırlar (yardımcı)</th></tr></thead>
+        <tbody>
+          <tr><td>0</td><td>0</td><td class="out">0</td><td class="dc">X</td><td class="help">koru, reset</td></tr>
+          <tr><td>0</td><td>1</td><td class="out one">1</td><td class="dc">X</td><td class="help">set, toggle</td></tr>
+          <tr><td>1</td><td>0</td><td class="out dc">X</td><td class="one">1</td><td class="help">reset, toggle</td></tr>
+          <tr><td>1</td><td>1</td><td class="out dc">X</td><td>0</td><td class="help">koru, set</td></tr>
+        </tbody>
+      </table></div>
+      <p class="answer">Kısa yolu: Q = 0 iken sadece <b>J</b> önemli ve J = Q<sup>+</sup>. Q = 1 iken sadece <b>K</b> önemli ve K = Q<sup>+</sup>'nın tersi.</p>
+    </div>
+  </div>
+  <p>Bu mantıklı: Q zaten 0 iken "reset et" demenin bir etkisi yok, o yüzden K'ye bakmıyoruz. Q zaten 1 iken de "set et" demenin etkisi yok, J'ye bakmıyoruz.</p>
+  <div data-trans="JK"></div>
+
+  <div class="note extra">
+    <span class="note-title">Ek bilgi: JK toggle'ı nasıl yapıyor?</span>
+    <p>Hoca içini çizmemiş, ama görünce "11 neden yasak değil?" sorusu kapanıyor. JK'nın içinde bir RS var. Girişine iki AND konmuş: <span class="m">S = J·<span class="ov">Q</span></span> ve <span class="m">R = K·Q</span>.</p>
+    <p>Q ile <span class="ov">Q</span> aynı anda 1 olamaz, o yüzden <b>S ile R de aynı anda 1 olamaz</b>. Yasak durum hiç oluşmuyor. J = K = 1 iken: Q = 0 ise S = 1 olur ve set eder, Q = 1 ise R = 1 olur ve reset eder. İki durumda da Q ters döner.</p>
+  </div>
+  <div class="circuit" id="c-jkin"></div>
+</section>
+
+<!-- ============================================================ 4 -->
+<section id="jk-zaman">
+  <h2><span class="n">4</span>JK zamanlama diyagramı</h2>
+  <p class="lead">Hoca J, K, CLK, CLE ve PRE dalgalarını vermiş, Q<sup>+</sup>'yı buluyor. 8. dersteki RS sorusunun JK'lı hali.</p>
+  <div class="example">
+    <div class="example-head"><h4>Example: PRE ve CLE'li JK FF</h4><span class="src">Hocanın örneği</span></div>
+    <div class="example-body">
+      <figure class="hoca-fig" style="max-width:430px"><img src="../assets/img/hoca/l9-zamanlama.png" alt="Hocanın JK zamanlama diyagramı: J, K, CLK, CLE, PRE dalgaları, altta kırmızıyla Q artı ve 0 1 1 1 0 1 1 1 sonucu"><figcaption>Hocanın notu. Kırmızı oklar clock'un çalıştığı dilimler, en altta sonuç: 0 1 1 1 0 1 1 1</figcaption></figure>
+      <p><b>Verilenleri okuyalım.</b> Burada PRE ve CLE'nin üstünde çizgi yok: ikisi de <b>active-high</b>, yani 1 iken çalışırlar. (8. dersteki soruda <span class="ov">PRE</span> active-low idi. Her soruda önce buna bak.) Flip-flop yükselen kenarda çalışıyor. Q'nun başlangıcı 0, hoca Q satırının başına düz çizgi çekerek vermiş.</p>
+      <p><b>Her dilimde üç soruyu sırayla sor:</b></p>
+      <ol class="steps">
+        <li>PRE ya da CLE 1 mi? PRE = 1 → Q = 1. CLE = 1 → Q = 0. <b>Burada dur</b>, başka hiçbir şeye bakma.</li>
+        <li>Değilse: bu dilimin başında <b>yükselen kenar</b> var mı? Yoksa Q aynen kalır. J ve K ne olursa olsun.</li>
+        <li>Kenar varsa: o andaki J ve K'yi oku, truth table'ı uygula.</li>
+      </ol>
+      <p>PRE ve CLE clock'u beklemeden çalışır. Buna <span class="en">asynchronous</span> (eşzamansız) denir. J ve K ise kenarı bekler, onlara <span class="en">synchronous</span> (eşzamanlı) denir.</p>
+    </div>
+  </div>
+  <div class="widget" id="w-timing">
+    <div class="widget-head"><span class="dot" aria-hidden="true"></span><h4>Hocanın diyagramını dilim dilim çöz</h4></div>
+    <div class="widget-body">
+      <p>Önce cevabı kendin tahmin et, sonra ilerle.</p>
+      <div class="controls" style="margin-bottom:.6rem">
+        <button class="btn ghost" type="button" id="tm-prev">Önceki dilim</button>
+        <button class="btn" type="button" id="tm-next">Sonraki dilim</button>
+      </div>
+      <div class="circuit-svg" style="padding:0"><svg id="tm-svg" role="img" aria-label="J, K, CLK, CLE, PRE dalgaları ve adım adım çizilen Q artı"></svg></div>
+      <div class="wout" id="tm-out" aria-live="polite"></div>
+    </div>
+  </div>
+  <div class="note tip">
+    <span class="note-title">Bu sorudaki iki tuzak</span>
+    <p><b>3. dilim:</b> J = K = 1, yani "toggle" gibi duruyor. Ama kenar yok, Q değişmez.</p>
+    <p><b>6. dilim:</b> J = K = 1 ve bu sefer kenar var. Toggle, <b>bir önceki Q'ya</b> göre çalışır. 5. dilimde clear Q'yu 0 yaptığı için toggle sonucu 1 olur. Clear'ı atlarsan buradan sonrası hep yanlış gider.</p>
+  </div>
+</section>
+
+<!-- ============================================================ 5 -->
+<section id="d">
+  <h2><span class="n">5</span>D (Data) flip-flop</h2>
+  <p class="lead">En sade flip-flop. Tek girişi var ve kuralı tek cümle: <b>clock gelince D ne ise Q o olur.</b></p>
+  <div data-ff="D"></div>
+  <p>D flip-flop bir fotoğraf makinesi gibi. Clock kenarı deklanşör, D o anda karede ne varsa o, Q da çekilen fotoğraf. Bir sonraki kenara kadar fotoğraf değişmez. Bilgisayardaki register'lar yan yana dizilmiş D flip-flop'lardır.</p>
+  <p>Tabloda "koru" satırı olmadığına dikkat et. Değerin kalmasını istiyorsan D'ye aynı değeri yeniden vermen gerekir.</p>
+
+  <h3>Transition table</h3>
+  <div class="example">
+    <div class="example-head"><h4>Transition Table of D FF</h4><span class="src">Hocanın tablosu</span></div>
+    <div class="example-body">
+      <div class="table-wrap"><table class="tt">
+        <thead><tr><th>Q</th><th>Q<sup>+</sup></th><th class="out">D</th></tr></thead>
+        <tbody>
+          <tr><td>0</td><td>0</td><td class="out">0</td></tr>
+          <tr><td>0</td><td>1</td><td class="out one">1</td></tr>
+          <tr><td>1</td><td>0</td><td class="out">0</td></tr>
+          <tr><td>1</td><td>1</td><td class="out one">1</td></tr>
+        </tbody>
+      </table></div>
+      <p class="answer">D sütunu, Q<sup>+</sup> sütununun aynısı: <b>D = Q<sup>+</sup></b></p>
+      <p>Sonraki durumun ne olmasını istiyorsan D'ye onu yaz. Tabloyu ezberlemene gerek yok.</p>
+    </div>
+  </div>
+
+  <h3>JK'dan ve RS'den D yapmak</h3>
+  <p>Hocanın notu: <span class="en">"You can convert JK FF and RS FF into D FF."</span> Fikir şu: D = 1 iken <b>set</b>, D = 0 iken <b>reset</b> etmek istiyoruz.</p>
+  <div class="table-wrap"><table class="tt">
+    <thead><tr><th>D</th><th class="txt">İstediğimiz</th><th class="out">J</th><th>K</th><th class="out">S</th><th>R</th></tr></thead>
+    <tbody>
+      <tr><td>0</td><td class="txt">Q = 0 (reset)</td><td class="out">0</td><td class="one">1</td><td class="out">0</td><td class="one">1</td></tr>
+      <tr><td>1</td><td class="txt">Q = 1 (set)</td><td class="out one">1</td><td>0</td><td class="out one">1</td><td>0</td></tr>
+    </tbody>
+  </table></div>
+  <p>J sütunu D'nin aynısı, K sütunu D'nin tersi. O zaman <b>D'yi J'ye doğrudan, K'ye bir NOT'tan geçirerek</b> bağla. RS'de de aynısı: D → S, <span class="ov">D</span> → R.</p>
+  <figure class="hoca-fig" style="max-width:430px"><img src="../assets/img/hoca/l9-jk-d.png" alt="Hocanın çizimi: D, JK'nın J girişine doğrudan, K girişine NOT kapısından geçerek bağlı, sağda D-Q tablosu"><figcaption>Hocanın notu: kırmızı değerler D = 0, mavi değerler D = 1 için</figcaption></figure>
+  <div class="circuit" id="c-jkd"></div>
+  <div class="circuit" id="c-rsd"></div>
+  <p class="hint">RS'de istenmeyen durum burada hiç oluşmaz: S ile R, D ile <span class="ov">D</span> olduğu için ikisi aynı anda 1 olamaz. Hoca bu çizimlerde CLK'yi göstermemiş ama bloğun clock girişi yerinde duruyor.</p>
+</section>
+
+<!-- ============================================================ 6 -->
+<section id="t">
+  <h2><span class="n">6</span>T (Toggle) flip-flop</h2>
+  <p class="lead">Bunun da tek girişi var. <b>T = 0: olduğu gibi kal. T = 1: ters dön.</b></p>
+  <div data-ff="T"></div>
+  <p>Basmalı tükenmez kalem gibi: her basışta (T = 1 ve clock) uç çıkıksa girer, girikse çıkar. Basmazsan (T = 0) olduğu gibi kalır.</p>
+
+  <h3>Transition table</h3>
+  <div class="example">
+    <div class="example-head"><h4>Transition Table of T FF</h4><span class="src">Hocanın tablosu</span></div>
+    <div class="example-body">
+      <div class="table-wrap"><table class="tt">
+        <thead><tr><th>Q</th><th>Q<sup>+</sup></th><th class="out">T</th><th class="help">Değişti mi? (yardımcı)</th></tr></thead>
+        <tbody>
+          <tr><td>0</td><td>0</td><td class="out">0</td><td class="help">hayır</td></tr>
+          <tr><td>0</td><td>1</td><td class="out one">1</td><td class="help">evet</td></tr>
+          <tr><td>1</td><td>0</td><td class="out one">1</td><td class="help">evet</td></tr>
+          <tr><td>1</td><td>1</td><td class="out">0</td><td class="help">hayır</td></tr>
+        </tbody>
+      </table></div>
+      <p class="answer">Q değişiyorsa T = 1, değişmiyorsa T = 0. Bu XOR'un tanımı: <b>T = Q ⊕ Q<sup>+</sup></b></p>
+    </div>
+  </div>
+
+  <h3>JK'dan T yapmak</h3>
+  <p>JK'da "koru" 00, "toggle" 11 satırıydı. Demek ki J ile K hep <b>aynı</b> olmalı. İkisini birleştirip T'ye bağla.</p>
+  <div class="circuit" id="c-jkt"></div>
+  <div class="note warn">
+    <span class="note-title">RS'den T neden aynı yolla yapılmıyor?</span>
+    <p>Hoca burada sadece JK'yı yazmış, RS'yi değil. Sebebi şu: S ile R'yi birleştirirsen T = 1 iken S = R = 1 olur, RS'de bu toggle değil <b>istenmeyen durum</b>.</p>
+  </div>
+</section>
+
+<!-- ============================================================ 7 -->
+<section id="dort">
+  <h2><span class="n">7</span>Dört flip-flop yan yana</h2>
+  <p class="lead">Tasarım sorularında sürekli bu tabloya bakacaksın. Sol iki sütun aynı, sadece kullandığın flip-flop'un sütunu değişiyor.</p>
+  <div class="table-wrap"><table class="tt">
+    <thead>
+      <tr class="grp"><th colspan="2">Geçiş</th><th colspan="2">RS</th><th colspan="2">JK</th><th>D</th><th>T</th></tr>
+      <tr><th>Q</th><th>Q<sup>+</sup></th><th class="out">R</th><th>S</th><th class="out">J</th><th>K</th><th class="out">D</th><th class="out">T</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>0</td><td>0</td><td class="out dc">X</td><td>0</td><td class="out">0</td><td class="dc">X</td><td class="out">0</td><td class="out">0</td></tr>
+      <tr><td>0</td><td>1</td><td class="out">0</td><td class="one">1</td><td class="out one">1</td><td class="dc">X</td><td class="out one">1</td><td class="out one">1</td></tr>
+      <tr><td>1</td><td>0</td><td class="out one">1</td><td>0</td><td class="out dc">X</td><td class="one">1</td><td class="out">0</td><td class="out one">1</td></tr>
+      <tr><td>1</td><td>1</td><td class="out">0</td><td class="dc">X</td><td class="out dc">X</td><td>0</td><td class="out one">1</td><td class="out">0</td></tr>
+    </tbody>
+  </table></div>
+  <p><b>Hangisi ne zaman işe yarar?</b> JK'nın dört satırında da bir X var. X çok olunca Karnaugh grupları büyür, formül kısalır. D'de hiç X yok ama tablosu bedava: Q<sup>+</sup>'yı kopyalıyorsun. Sınavda soru hangisini kullanacağını söyler. Hoca LED örneğinde JK, sayıcıda D kullanmış.</p>
+</section>
+
+<!-- ============================================================ 8 -->
+<section id="tarif">
+  <h2><span class="n">8</span>Tasarımın 6 adımı</h2>
+  <p class="lead">3. derste kombinasyonel devre tasarlamanın 4 adımını görmüştük. Flip-flop'lu devrede bunun başına durumlar ekleniyor. Bundan sonraki iki örnek de aynen bu adımlarla çözülüyor.</p>
+  <ol class="steps">
+    <li><b>State diagram çiz.</b> Devrenin bulunabileceği her durumu bir yuvarlağa yaz. Her clock'ta nereye gideceğini okla göster. Devreyi yönlendiren bir giriş varsa değerini okun üstüne yaz.</li>
+    <li><b>Flip-flop sayısını bul.</b> Durumun kaç biti varsa o kadar flip-flop. Her flip-flop bir biti saklar.</li>
+    <li><b>Tabloyu kur: şu anki durum → sonraki durum.</b> Sola bütün Q kombinasyonlarını (varsa girişle birlikte) sırayla yaz. Sağa state diagram'daki okun gittiği yeri yaz. Diyagramda olmayan durumların satırı baştan sona <b>X</b>.</li>
+    <li><b>Flip-flop girişlerini doldur.</b> Her flip-flop için Q ve Q<sup>+</sup> sütunlarına bak, transition table'dan J-K (ya da D, T, RS) değerini yaz.</li>
+    <li><b>Her giriş için bir Karnaugh haritası.</b> Haritanın değişkenleri <b>şu anki</b> Q'lar (ve giriş). Çıkan formül, o flip-flop girişine bağlanacak devre.</li>
+    <li><b>Devreyi çiz.</b> Flip-flop'ları yan yana koy, hepsine <b>aynı clock'u</b> ver, formülleri Q ve <span class="ov">Q</span> uçlarından geri bağla.</li>
+  </ol>
+  <div class="note tip">
+    <span class="note-title">Neden böyle çalışıyor?</span>
+    <p>Devre şu an hangi durumdaysa, kapılar o Q'lara bakıp "bir sonraki kenarda ne olmalı" bilgisini hazırlar. Kenar gelince bütün flip-flop'lar bu bilgiyi <b>aynı anda</b> içeri alır ve yeni durum oluşur. Kapılar hemen bir sonrakini hazırlamaya başlar. Döngü böyle kendi kendine döner.</p>
+  </div>
+</section>
+
+<!-- ============================================================ 9 -->
+<section id="led">
+  <h2><span class="n">9</span>Örnek: 3 LED</h2>
+  <p class="lead"><span class="en">"We have three LEDs."</span> Üç LED sırayla belli bir desende yanacak, desen bitince başa dönecek. Bunu yapan devreyi tasarlıyoruz.</p>
+  <figure class="hoca-fig" style="max-width:440px"><img src="../assets/img/hoca/l9-led.png" alt="Hocanın çizimi: L1, L2, L3 LED'leri beş satırda sırayla 100, 010, 001, 110, 100 yanıyor, sağda Logic Circuit kutusu"><figcaption>Hocanın notu: dolu daire = yanan LED. Son satır ilk satırın aynısı, yani desen başa dönmüş.</figcaption></figure>
+
+  <h3>1. adım: state diagram</h3>
+  <p>Yanan LED'e 1, sönük olana 0 dersek desen <b>L₁L₂L₃ = 100, 010, 001, 110</b> ve tekrar 100. Dört farklı durum var, her clock'ta bir sonrakine geçiliyor. Dışarıdan bir giriş yok, o yüzden okların üstü boş.</p>
+  <div class="circuit" id="c-leddiag"></div>
+
+  <h3>2. adım: kaç flip-flop?</h3>
+  <p>Hoca: <span class="en">"We need 3 FFs. Because there are 3 devices that changes their states."</span> Durumunu değiştiren 3 LED var, her birinin 1/0 bilgisini bir flip-flop tutacak: L₁ → Q₁, L₂ → Q₂, L₃ → Q₃. LED'ler doğrudan Q çıkışlarına bağlanacak.</p>
+  <details class="solution"><summary>"4 durum var, 2 bit yetmez miydi?" diye düşündüysen</summary><p>Haklısın, 4 durumu 2 flip-flop'la da numaralandırabilirsin (00, 01, 10, 11). Ama o zaman bu numarayı LED desenine çeviren ek bir devre (decoder) lazım olur. Hoca her LED'e bir flip-flop vererek çıkışı doğrudan Q'dan alıyor. Sınavda hocanın yolunu kullan.</p></details>
+
+  <h3>3. ve 4. adım: tablo</h3>
+  <p>Üç Q'nun 8 kombinasyonu var ama desende sadece 4'ü kullanılıyor. <b>000, 011, 101, 111</b> hiç gelmeyecek, satırları tamamen X. Diğer satırlarda önce oku takip edip sonraki durumu yaz, sonra JK transition table'ını <b>her flip-flop için ayrı ayrı</b> uygula.</p>
+  <div class="widget">
+    <div class="widget-head"><span class="dot" aria-hidden="true"></span><h4>Tabloyu satır satır doldur</h4></div>
+    <div class="widget-body" id="st-led"></div>
+  </div>
+  <figure class="hoca-fig" style="max-width:600px"><img src="../assets/img/hoca/l9-led-tablo.png" alt="Hocanın el yazısıyla doldurduğu tablo: Q1 Q2 Q3, sonraki durumlar ve J1 K1 J2 K2 J3 K3 sütunları, yanında JK transition table"><figcaption>Hocanın notu: aynı tablo. Sağına JK transition table'ını da yazmış, sen de sınavda kenara yaz.</figcaption></figure>
+  <div class="note tip">
+    <span class="note-title">Hızlı doldurmanın yolu</span>
+    <p>Satır satır değil, <b>flip-flop flip-flop</b> git. Önce sadece Q₁ ve Q₁<sup>+</sup> sütunlarına bakıp J₁K₁'i baştan aşağı doldur. Sonra Q₂, sonra Q₃. Böylece karıştırma ihtimalin çok azalır.</p>
+  </div>
+
+  <h3>5. adım: altı harita</h3>
+  <p>Her J ve K için bir harita. Satır Q₁, sütun Q₂Q₃. Haritaya J₁ sütunundaki değerleri aynen taşıyorsun. X'ler joker: grubu büyütüyorsa 1 say, işine yaramıyorsa bırak.</p>
+  <div class="kmap-grid">
+    <div class="kmap9" data-title="J1" data-names="Q1,Q2,Q3" data-ones="1" data-dcs="0,3,4,5,6,7" data-groups="Q3"></div>
+    <div class="kmap9" data-title="K1" data-names="Q1,Q2,Q3" data-ones="4" data-dcs="0,1,2,3,5,7" data-groups="Q2'"></div>
+    <div class="kmap9" data-title="J2" data-names="Q1,Q2,Q3" data-ones="1,4" data-dcs="0,2,3,5,6,7" data-groups="1"></div>
+    <div class="kmap9" data-title="K2" data-names="Q1,Q2,Q3" data-ones="2,6" data-dcs="0,1,3,4,5,7" data-groups="1"></div>
+    <div class="kmap9" data-title="J3" data-names="Q1,Q2,Q3" data-ones="2" data-dcs="0,1,3,5,7" data-groups="Q1'"></div>
+    <div class="kmap9" data-title="K3" data-names="Q1,Q2,Q3" data-ones="1" data-dcs="0,2,3,4,5,6,7" data-groups="1"></div>
+  </div>
+  <ul>
+    <li><b>J₁</b>: 1, Q₂Q₃ = 01 sütununda. Yanındaki 11 sütunuyla (hepsi X) 4'lü grup. Grupta değişmeyen tek şey Q₃ = 1 → <b>Q₃</b>.</li>
+    <li><b>K₁</b>: 1, 00 sütununda. 00 ve 01 sütunlarında Q₂ = 0 sabit → <b><span class="ov">Q₂</span></b>.</li>
+    <li><b>J₂, K₂, K₃</b>: haritada hiç 0 yok, sadece 1 ve X. Hepsini tek gruba al → sonuç sabit <b>1</b>.</li>
+    <li><b>J₃</b>: 1, üst satırda. Üst satırın tamamı → Q₁ = 0 sabit → <b><span class="ov">Q₁</span></b>.</li>
+  </ul>
+  <div class="formula chain">
+    <span><span class="m">J₁ = Q₃</span> &nbsp;&nbsp; <span class="m">K₁ = <span class="ov">Q₂</span></span></span>
+    <span><span class="m">J₂ = 1</span> &nbsp;&nbsp;&nbsp; <span class="m">K₂ = 1</span></span>
+    <span><span class="m">J₃ = <span class="ov">Q₁</span></span> &nbsp;&nbsp; <span class="m">K₃ = 1</span></span>
+  </div>
+  <p class="hint">J₁ için sol iki sütunu alıp <span class="ov">Q₂</span> yazmak da doğrudur: grup aynı büyüklükte ve 0'ı içermiyor. X'li haritada birden fazla doğru cevap olabilir. Biz hocanınkiyle devam ediyoruz.</p>
+
+  <h3>6. adım: devre</h3>
+  <p>Hiç kapı çıkmadı, sadece kablo. Sabit 1 olan girişler <b>+Vcc</b>'ye (besleme) bağlanıyor. Üç flip-flop'un clock'u ortak. Her Q çıkışında bir LED, onu koruyan bir direnç ve toprak var: Q = 1 olunca akım geçer, LED yanar.</p>
+  <figure class="hoca-fig" style="max-width:600px"><img src="../assets/img/hoca/l9-led-devre.png" alt="Hocanın çizdiği devre: soldan sağa FF3, FF2, FF1, ortak clock, +Vcc ve L3, L2, L1 LED'leri"><figcaption>Hocanın notu: soldan sağa 3, 2, 1. Clock darbesi 0,5 s, yani her desen yarım saniye duruyor.</figcaption></figure>
+  <div class="circuit" id="c-ledcirc"></div>
+  <p>Şemayı okurken şu üç geri bağlantıyı bul: <b><span class="ov">Q₁</span> → J₃</b> (en üstten dolaşan uzun kablo), <b>Q₃ → J₁</b> ve <b><span class="ov">Q₂</span> → K₁</b>. Kabloların üstünden atladığı yerler bağlantı değil, noktalı yerler bağlantı.</p>
+  <div class="note warn">
+    <span class="note-title">Clock girişindeki balon</span>
+    <p>Bloklarda üçgenin önünde balon var, yani bu flip-flop'lar <b>düşen kenarda</b> çalışıyor (8. ders). Clock'un yanına ise yukarı ok çizilmiş. Tasarım açısından fark etmez: tablo, haritalar ve desen aynı kalır, sadece geçişin darbenin başında mı sonunda mı olduğu değişir. Önemli olan üçünün de <b>aynı</b> kenarda çalışması.</p>
+  </div>
+  <div class="note extra">
+    <span class="note-title">Ek bilgi: ya devre kullanılmayan bir durumda başlarsa?</span>
+    <p>Elektrik gelince flip-flop'lar rastgele bir değerle, örneğin 000'da açılabilir. Formüllere koyup bakarsan: 000 → 011 → 100, 101 → 010, 111 → 100. Dördü de en fazla iki clock'ta döngüye giriyor. Yukarıdaki devrede "Başlangıç" listesinden dene. Her tasarım bu kadar şanslı olmaz (9. alıştırmaya bak), o zaman PRE ve CLE ile başlangıç durumu zorlanır.</p>
+  </div>
+</section>
+
+<!-- ============================================================ 10 -->
+<section id="sayici">
+  <h2><span class="n">10</span>Sayıcılar (counters)</h2>
+  <p class="lead">Sayıcı, durumları sayı olan bir devre. Her clock'ta bir sonraki sayıya geçer. LED örneğinden farkı yok, sadece durumların sırası artık 0, 1, 2, 3…</p>
+  <div class="table-wrap"><table class="data left">
+    <thead><tr><th></th><th>Binary counter</th><th>Decimal counter</th></tr></thead>
+    <tbody>
+      <tr><td><b>Sayma</b></td><td>000, 001, 010, 011, 100, … 111</td><td>0, 1, 2, 3, 4, … 9</td></tr>
+      <tr><td><b>Başa dönüş</b></td><td>Bütün bitler 1 olunca (3 bitte 7'den sonra)</td><td>9'dan sonra</td></tr>
+      <tr><td><b>Flip-flop</b></td><td>3 bit için 3</td><td>9 = 1001 olduğu için 4</td></tr>
+      <tr><td><b>Kullanılmayan</b></td><td>yok</td><td>1010–1111 (6 durum, hepsi X)</td></tr>
+    </tbody>
+  </table></div>
+  <p>Hoca decimal counter'ın yanına 7 segment gösterge çizmiş. Sayıcının 4 bitlik çıkışını 5. dersteki ikili → 7 segment dönüştürücüye verirsen ekranda 0'dan 9'a kadar sayan bir rakam görürsün. Dijital saatin içi budur.</p>
+  <p>Flip-flop sayısını bulmak için en büyük sayıyı ikili yaz ve bitlerini say: 6 = 110 → 3, 9 = 1001 → 4, 12 = 1100 → 4.</p>
+  <div class="note extra">
+    <span class="note-title">Ek bilgi: düz 3 bitlik binary counter</span>
+    <p>T flip-flop'la çok kısa çıkar. Sayarken bir bit, <b>sağındaki bütün bitler 1 iken</b> ters döner (011 → 100'e bak). Sonuç: <span class="m">T₁ = 1</span>, <span class="m">T₂ = Q₁</span>, <span class="m">T₃ = Q₂Q₁</span>. 6 adımı uygulayıp kendin de bulabilirsin, 8. alıştırmanın çözümünde adımlar var.</p>
+  </div>
+</section>
+
+<!-- ============================================================ 11 -->
+<section id="kontrol">
+  <h2><span class="n">11</span>Örnek: 1'er ya da 2'şer sayan sayıcı</h2>
+  <p class="lead">Dersin en kapsamlı sorusu. Buraya kadar öğrendiğin her şeyi bir arada kullanıyor: durumlar, D flip-flop, X'ler ve Karnaugh.</p>
+  <div class="note exam">
+    <span class="note-title">Soru</span>
+    <p><span class="en">Design binary counter. It should count 1 by 1 if the control input is 0; it should count 2 by 2 if the control input is 1. The counter counts from 0 to 6. After 6 it will reset. Use D FFs.</span></p>
+    <p>Yani: kontrol girişi <b>C = 0</b> ise birer birer, <b>C = 1</b> ise ikişer ikişer say. 0'dan 6'ya kadar git, 6'yı geçince sıfırla. D flip-flop kullan.</p>
+  </div>
+  <div class="note warn">
+    <span class="note-title">Numaralandırma ters döndü</span>
+    <p>LED örneğinde tablo <b>Q₁Q₂Q₃</b> sırasındaydı (en solda Q₁). Burada hoca <b>Q₃Q₂Q₁</b> yazıyor: en solda, yani <b>en yüksek basamakta Q₃</b> var. 110 = 6 demek Q₃ = 1, Q₂ = 1, Q₁ = 0 demek.</p>
+  </div>
+
+  <h3>1. adım: state diagram</h3>
+  <p>Durumlar 0'dan 6'ya 7 tane. Her durumdan <b>iki ok</b> çıkıyor, çünkü gidilecek yer C'ye bağlı. Okun üstündeki sayı C'nin değeri.</p>
+  <ul>
+    <li><b>C = 0</b> (dış halka): 0 → 1 → 2 → 3 → 4 → 5 → 6 → 0.</li>
+    <li><b>C = 1</b> (iç oklar): 0 → 2 → 4 → 6 → 0 ve tek sayılarda 1 → 3 → 5 → 0.</li>
+  </ul>
+  <p>Dikkat isteyen iki ok: <b>5'ten C = 1 ile</b> 5 + 2 = 7 eder, 6'yı aştığı için <b>0'a</b> döner. <b>6'dan</b> ise C ne olursa olsun 0'a dönülür, o yüzden tek okun üstüne "0,1" yazılmış.</p>
+  <div class="circuit" id="c-cntdiag"></div>
+  <figure class="hoca-fig" style="max-width:420px"><img src="../assets/img/hoca/l9-sayac-durum.png" alt="Hocanın çizdiği yedi durumlu state diagram, okların üstünde 0 ve 1 yazıyor"><figcaption>Hocanın notu: aynı diyagram</figcaption></figure>
+
+  <h3>2. adım: kaç flip-flop?</h3>
+  <p>En büyük sayı 6 = 110, yani 3 bit → <b>3 D flip-flop</b>: Q₃, Q₂, Q₁. C için flip-flop <b>yok</b>. C saklanan bir durum değil, dışarıdan gelen bir giriş.</p>
+
+  <h3>3. ve 4. adım: tablo</h3>
+  <p>Sol tarafta 3 Q + 1 giriş = 4 değişken var, o yüzden 2⁴ = 16 satır. Her durum iki satır kaplıyor: biri C = 0, biri C = 1. D flip-flop'ta D = Q<sup>+</sup> olduğu için sağdaki D sütunları, sonraki durum sütunlarının <b>kopyası</b>.</p>
+  <div class="widget">
+    <div class="widget-head"><span class="dot" aria-hidden="true"></span><h4>16 satırı tek tek gez</h4></div>
+    <div class="widget-body" id="st-cnt"></div>
+  </div>
+
+  <h3>5. adım: üç harita</h3>
+  <p>4 değişkenli haritalar: satır <b>Q₃Q₂</b>, sütun <b>Q₁C</b>. Son iki tablo satırı (1110 ve 1111) X, haritada üçüncü satırın sağ iki hücresi.</p>
+
+  <div class="example">
+    <div class="example-head"><h4>D₃</h4><span class="src">Hocanın çözümü</span></div>
+    <div class="example-body">
+      <div class="kmap9" data-names="Q3,Q2,Q1,C" data-ones="5,6,7,8,9,10" data-dcs="14,15" data-groups="Q2Q1|Q3'Q2C|Q3Q2'Q1'|Q3Q1C'"></div>
+      <ol class="steps">
+        <li><span class="m">Q₂Q₁</span>: ortadaki iki satırın sağ iki sütunu. İki 1 ve iki X'ten 4'lü kare.</li>
+        <li><span class="m"><span class="ov">Q₃</span>Q₂C</span>: 01 satırının ortadaki iki hücresi.</li>
+        <li><span class="m">Q₃<span class="ov">Q₂</span><span class="ov">Q₁</span></span>: 10 satırının sol iki hücresi.</li>
+        <li><span class="m">Q₃Q₁<span class="ov">C</span></span>: sağ sütunun alt iki hücresi, üstteki X.</li>
+      </ol>
+      <p class="answer"><span class="m">D₃ = Q₂Q₁ + <span class="ov">Q₃</span>Q₂C + Q₃<span class="ov">Q₂</span><span class="ov">Q₁</span> + Q₃Q₁<span class="ov">C</span></span></p>
+    </div>
+  </div>
+
+  <div class="example">
+    <div class="example-head"><h4>D₂</h4><span class="src">Hocanın çözümü</span></div>
+    <div class="example-body">
+      <div class="kmap9" data-names="Q3,Q2,Q1,C" data-ones="1,2,3,4,9,10" data-dcs="14,15" data-groups="Q2'Q1'C|Q3'Q2'Q1|Q3'Q2Q1'C'|Q3Q1C'"></div>
+      <ol class="steps">
+        <li><span class="m"><span class="ov">Q₂</span><span class="ov">Q₁</span>C</span>: 01 sütununun en üstü ve en altı. Harita yukarıdan aşağıya sarıyor, bu iki hücre komşu.</li>
+        <li><span class="m"><span class="ov">Q₃</span><span class="ov">Q₂</span>Q₁</span>: üst satırın sağ iki hücresi.</li>
+        <li><span class="m"><span class="ov">Q₃</span>Q₂<span class="ov">Q₁</span><span class="ov">C</span></span>: tek başına kalan 1. Dört komşusu da 0, grubu büyümüyor, dört harfle yazılıyor.</li>
+        <li><span class="m">Q₃Q₁<span class="ov">C</span></span>: sağ sütunun alt iki hücresi. D₃'teki son grubun aynısı.</li>
+      </ol>
+      <p class="answer"><span class="m">D₂ = <span class="ov">Q₂</span><span class="ov">Q₁</span>C + <span class="ov">Q₃</span><span class="ov">Q₂</span>Q₁ + <span class="ov">Q₃</span>Q₂<span class="ov">Q₁</span><span class="ov">C</span> + Q₃Q₁<span class="ov">C</span></span></p>
+      <div class="note warn">
+        <span class="note-title">Hocanın notunda bir çizgi eksik</span>
+        <div class="hoca-row" style="align-items:center">
+          <figure class="hoca-fig" style="max-width:250px"><img src="../assets/img/hoca/l9-d2.png" alt="Hocanın D2 haritası, mavi grubun yanında Q3 Q1 C yazıyor"><figcaption>Hocanın notu: D₂ haritası</figcaption></figure>
+          <p style="flex:1 1 240px;margin:0">Mavi grubun yanında <span class="m">Q₃Q₁C</span> yazıyor. Grup <b>10</b> sütununda, yani Q₁ = 1 ve <b>C = 0</b>. Doğrusu <span class="m">Q₃Q₁<span class="ov">C</span></span>. Aynı hücreler D₃ haritasında doğru yazılmış. Çizgi olmazsa sayıcı 5'ten (C = 0) 6'ya değil 4'e gider.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="example">
+    <div class="example-head"><h4>D₁</h4><span class="src">Hocanın çözümü</span></div>
+    <div class="example-body">
+      <div class="kmap9" data-names="Q3,Q2,Q1,C" data-ones="0,3,4,7,8" data-dcs="14,15" data-groups="Q3'Q1'C'|Q2'Q1'C'|Q3'Q1C"></div>
+      <ol class="steps">
+        <li><span class="m"><span class="ov">Q₃</span><span class="ov">Q₁</span><span class="ov">C</span></span>: sol sütunun üst iki hücresi.</li>
+        <li><span class="m"><span class="ov">Q₂</span><span class="ov">Q₁</span><span class="ov">C</span></span>: sol sütunun en üstü ve en altı (sarma).</li>
+        <li><span class="m"><span class="ov">Q₃</span>Q₁C</span>: 11 sütununun üst iki hücresi.</li>
+      </ol>
+      <p class="answer"><span class="m">D₁ = <span class="ov">Q₃</span><span class="ov">Q₁</span><span class="ov">C</span> + <span class="ov">Q₂</span><span class="ov">Q₁</span><span class="ov">C</span> + <span class="ov">Q₃</span>Q₁C</span></p>
+      <p class="hint">X'ler burada hiçbir 1'i büyütmüyor, dışarıda bıraktık. X'i örtmek zorunda değilsin.</p>
+    </div>
+  </div>
+
+  <h3>Sonucu kontrol et</h3>
+  <p>Devreyi çizmeden önce iki satırı formüllerde dene. Sınavda bir dakikanı alır, hatayı burada yakalarsın.</p>
+  <ul>
+    <li><b>3'ten, C = 1</b> (Q₃Q₂Q₁ = 011): D₃ = Q₂Q₁ = 1. D₂'nin dört terimi de 0. D₁ = <span class="m"><span class="ov">Q₃</span>Q₁C</span> = 1. Sonuç 101 = <b>5</b>. ✓</li>
+    <li><b>5'ten, C = 0</b> (101): D₃ = <span class="m">Q₃Q₁<span class="ov">C</span></span> = 1. D₂ = <span class="m">Q₃Q₁<span class="ov">C</span></span> = 1. D₁'in üç terimi de 0. Sonuç 110 = <b>6</b>. ✓</li>
+  </ul>
+</section>
+
+<!-- ============================================================ 12 -->
+<section id="baglanti">
+  <h2><span class="n">12</span>Draw Connections: devreyi çizmek</h2>
+  <p class="lead">6. adımı hoca sana bırakmış. Üç D flip-flop, LED'ler ve Control (C) girişi çizili, aradaki bağlantılar boş.</p>
+  <figure class="hoca-fig" style="max-width:520px"><img src="../assets/img/hoca/l9-baglanti.png" alt="Hocanın sayfası: Draw Connections başlığı, D3, D2, D1 flip-flop'ları, her birinin çıkışında direnç ve LED, sağ üstte Control (C) ucu"><figcaption>Hocanın notu: bağlantıları sen tamamlayacaksın</figcaption></figure>
+  <p>Karışık görünmemesi için şu sırayla çiz:</p>
+  <ol class="steps">
+    <li><b>Hatları indir.</b> Q₁, <span class="ov">Q₁</span>, Q₂, <span class="ov">Q₂</span>, Q₃, <span class="ov">Q₃</span>, C ve <span class="ov">C</span> için sekiz dikey çizgi çek, altlarına adlarını yaz. <span class="ov">C</span> için C'yi bir NOT'tan geçir. Q'ların tersi için NOT gerekmez, flip-flop'un <span class="ov">Q</span> ucu zaten var.</li>
+    <li><b>AND'leri koy.</b> Her çarpım terimine bir AND. Girişlerini gereken dikey hatlara <b>nokta</b> ile bağla. Toplam 11 terim var ama <span class="m">Q₃Q₁<span class="ov">C</span></span> hem D₃'te hem D₂'de geçtiği için bir kez çizip paylaşıyoruz: <b>10 AND</b>.</li>
+    <li><b>OR'ları koy.</b> Her D için bir OR. D₃ ve D₂'ninki 4 girişli, D₁'inki 3 girişli.</li>
+    <li><b>OR çıkışlarını D'lere bağla</b>, üç flip-flop'a aynı clock'u ver.</li>
+    <li><b>Geri besle.</b> Flip-flop'ların Q ve <span class="ov">Q</span> uçlarını dolaştırıp sol taraftaki dikey hatlara geri getir. LED'leri Q'lara bağla.</li>
+  </ol>
+  <div class="circuit" id="c-cntcirc"></div>
+  <p>Bu şemada kural basit: <b>nokta varsa bağlı, yoksa kablo sadece üstünden geçiyor.</b> C'yi değiştirip clock ver. Çıkış kablosu bakır renkli olan AND, o an sonucu 1 yapan terim.</p>
+  <p class="hint">Yer kazanmak için LED'lerin direncini ve toprağını çizmedik. Sınavda hocanın çizimindeki gibi Q → direnç → LED → toprak olarak göster.</p>
+  <div class="note tip">
+    <span class="note-title">Sınavda kablo karmaşasından kurtulmak</span>
+    <p>Geri besleme kablolarını dolaştırmak yerine uçlara ad yazmak da yaygın bir yoldur: aynı adı taşıyan uçlar bağlı sayılır. AND girişlerinin yanına Q₃, <span class="ov">Q₁</span>, C diye yazarsın. Hocanın bunu kabul edip etmediğini önceden sor.</p>
+  </div>
+</section>
+
+<!-- ============================================================ 13 -->
+<section id="alistirma">
+  <h2><span class="n">13</span>Alıştırmalar ve test</h2>
+  <h3>Çözümlü alıştırmalar</h3>
+  <p>İlk beşi temel, sonrakiler sınav tipi. Önce kâğıtta çöz, sonra aç.</p>
+  <ol class="exercises">
+    <li>JK flip-flop'ta Q = 1. J = 1, K = 1 iken arka arkaya üç clock kenarı geliyor. Q sırasıyla ne olur?
+      <details class="solution"><summary>Çözümü göster</summary><p>Her kenarda toggle: 1 → <b>0 → 1 → 0</b>.</p></details></li>
+    <li>Bir JK flip-flop'un Q'sunu 0'dan 1'e çıkarmak istiyorsun. K'yi 0 mı 1 mi yapmalısın?
+      <details class="solution"><summary>Çözümü göster</summary><p>Fark etmez, K = X. J = 1, K = 0 set eder. J = 1, K = 1 toggle eder ve Q = 0 olduğu için yine 1 olur. Önemli olan <b>J = 1</b>.</p></details></li>
+    <li>RS flip-flop'ta 1 → 0 geçişi için neden hiç X yok, ama JK'da var?
+      <details class="solution"><summary>Çözümü göster</summary><p>RS'de bunu yapan tek satır reset: R = 1, S = 0. S'yi 1 yaparsan istenmeyen durum olur. JK'da ise K = 1 iken J = 0 reset eder, J = 1 toggle eder, ikisi de 1'i 0 yapar. Bu yüzden <b>J = X</b>.</p></details></li>
+    <li>Başlangıçta Q = 0. Yükselen kenarlarda (J, K) sırasıyla (1,0), (0,0), (1,1), (1,1), (0,1). PRE ve CLE pasif. Q'nun değerlerini yaz.
+      <details class="solution"><summary>Çözümü göster</summary><p>set → 1, koru → 1, toggle → 0, toggle → 1, reset → 0. Cevap: <b>1, 1, 0, 1, 0</b>.</p></details></li>
+    <li>4. soruda 2. ve 3. kenar arasında CLE kısa süre 1 olup 0'a dönseydi sonuç ne olurdu?
+      <details class="solution"><summary>Çözümü göster</summary><p>Clear clock'u beklemez, Q iki kenar arasında 0'a iner ve 0'da kalır. 3. kenarda toggle artık 0 → 1 yapar. 4. kenar: 1 → 0. 5. kenar: reset → 0. Kenarlardan sonraki değerler: <b>1, 1, 1, 0, 0</b>.</p></details></li>
+    <li>Elinde sadece D flip-flop var. Ondan T flip-flop yap.
+      <details class="solution"><summary>Çözümü göster</summary><p>Yöntem hep aynı: istediğin flip-flop'un truth table'ını yaz, elindekinin transition table'ıyla girişini bul.</p>
+      <div class="table-wrap"><table class="tt"><thead><tr><th>T</th><th>Q</th><th class="out">Q<sup>+</sup></th><th class="out">D</th></tr></thead><tbody><tr><td>0</td><td>0</td><td class="out">0</td><td class="out">0</td></tr><tr><td>0</td><td>1</td><td class="out one">1</td><td class="out one">1</td></tr><tr><td>1</td><td>0</td><td class="out one">1</td><td class="out one">1</td></tr><tr><td>1</td><td>1</td><td class="out">0</td><td class="out">0</td></tr></tbody></table></div>
+      <p>D = 1 olan satırlar T ile Q'nun farklı olduğu satırlar: <span class="m">D = T ⊕ Q</span>. Bir XOR kapısı, girişleri T ve geri gelen Q, çıkışı D'ye.</p></details></li>
+    <li>0 → 1 → 2 → 0 diye sayan bir sayıcıyı D flip-flop'larla tasarla.
+      <details class="solution"><summary>Çözümü göster</summary>
+      <p><b>Durumlar:</b> 00 → 01 → 10 → 00. En büyük sayı 2 = 10 → 2 flip-flop. 11 kullanılmıyor → X.</p>
+      <div class="table-wrap"><table class="tt"><thead><tr><th>Q₂</th><th>Q₁</th><th class="out">Q₂<sup>+</sup></th><th>Q₁<sup>+</sup></th><th class="out">D₂</th><th>D₁</th></tr></thead><tbody><tr><td>0</td><td>0</td><td class="out">0</td><td class="one">1</td><td class="out">0</td><td class="one">1</td></tr><tr><td>0</td><td>1</td><td class="out one">1</td><td>0</td><td class="out one">1</td><td>0</td></tr><tr><td>1</td><td>0</td><td class="out">0</td><td>0</td><td class="out">0</td><td>0</td></tr><tr><td>1</td><td>1</td><td class="out dc">X</td><td class="dc">X</td><td class="out dc">X</td><td class="dc">X</td></tr></tbody></table></div>
+      <p>D₂: 01'deki 1, 11'deki X ile gruplanır → <span class="m">D₂ = Q₁</span>. D₁: yalnızca 00 → <span class="m">D₁ = <span class="ov">Q₂</span><span class="ov">Q₁</span></span>.</p></details></li>
+    <li>3 bitlik binary counter'ı (0–7, sonra 0) T flip-flop'larla tasarla.
+      <details class="solution"><summary>Çözümü göster</summary>
+      <p>8 durumun hepsi kullanılıyor, X yok. T, o bit değişiyorsa 1:</p>
+      <div class="table-wrap"><table class="tt"><thead><tr><th>Q₃</th><th>Q₂</th><th>Q₁</th><th class="out">Q₃<sup>+</sup></th><th>Q₂<sup>+</sup></th><th>Q₁<sup>+</sup></th><th class="out">T₃</th><th>T₂</th><th>T₁</th></tr></thead><tbody>
+      <tr><td>0</td><td>0</td><td>0</td><td class="out">0</td><td>0</td><td>1</td><td class="out">0</td><td>0</td><td class="one">1</td></tr>
+      <tr><td>0</td><td>0</td><td>1</td><td class="out">0</td><td>1</td><td>0</td><td class="out">0</td><td class="one">1</td><td class="one">1</td></tr>
+      <tr><td>0</td><td>1</td><td>0</td><td class="out">0</td><td>1</td><td>1</td><td class="out">0</td><td>0</td><td class="one">1</td></tr>
+      <tr><td>0</td><td>1</td><td>1</td><td class="out">1</td><td>0</td><td>0</td><td class="out one">1</td><td class="one">1</td><td class="one">1</td></tr>
+      <tr><td>1</td><td>0</td><td>0</td><td class="out">1</td><td>0</td><td>1</td><td class="out">0</td><td>0</td><td class="one">1</td></tr>
+      <tr><td>1</td><td>0</td><td>1</td><td class="out">1</td><td>1</td><td>0</td><td class="out">0</td><td class="one">1</td><td class="one">1</td></tr>
+      <tr><td>1</td><td>1</td><td>0</td><td class="out">1</td><td>1</td><td>1</td><td class="out">0</td><td>0</td><td class="one">1</td></tr>
+      <tr><td>1</td><td>1</td><td>1</td><td class="out">0</td><td>0</td><td>0</td><td class="out one">1</td><td class="one">1</td><td class="one">1</td></tr>
+      </tbody></table></div>
+      <p>T₁ hep 1. T₂, Q₁ = 1 olan satırlarda 1. T₃, 011 ve 111'de 1. Sonuç: <span class="m">T₁ = 1</span>, <span class="m">T₂ = Q₁</span>, <span class="m">T₃ = Q₂Q₁</span>.</p></details></li>
+    <li>Hocanın 3 LED örneğini (100 → 010 → 001 → 110 → 100) bu sefer T flip-flop'larla çöz. Sonra devre 000'da başlarsa ne olacağına bak.
+      <details class="solution"><summary>Çözümü göster</summary>
+      <div class="table-wrap"><table class="tt"><thead><tr><th>Q₁</th><th>Q₂</th><th>Q₃</th><th class="out">Q₁<sup>+</sup></th><th>Q₂<sup>+</sup></th><th>Q₃<sup>+</sup></th><th class="out">T₁</th><th>T₂</th><th>T₃</th></tr></thead><tbody>
+      <tr><td>0</td><td>0</td><td>1</td><td class="out">1</td><td>1</td><td>0</td><td class="out one">1</td><td class="one">1</td><td class="one">1</td></tr>
+      <tr><td>0</td><td>1</td><td>0</td><td class="out">0</td><td>0</td><td>1</td><td class="out">0</td><td class="one">1</td><td class="one">1</td></tr>
+      <tr><td>1</td><td>0</td><td>0</td><td class="out">0</td><td>1</td><td>0</td><td class="out one">1</td><td class="one">1</td><td>0</td></tr>
+      <tr><td>1</td><td>1</td><td>0</td><td class="out">1</td><td>0</td><td>0</td><td class="out">0</td><td class="one">1</td><td>0</td></tr>
+      </tbody></table></div>
+      <p>Diğer dört satır X. Haritalardan: <span class="m">T₁ = <span class="ov">Q₂</span></span>, <span class="m">T₂ = 1</span>, <span class="m">T₃ = <span class="ov">Q₁</span></span>.</p>
+      <p>000'da başlarsa T₁T₂T₃ = 111, hepsi ters döner → 111. Orada T = 010 → 101 → 011 → 000. Devre <b>kullanılmayan dört durumun içinde döner ve desene hiç girmez</b>. JK'lı çözüm kendini kurtarıyordu, bu kurtarmıyor. Çözüm: açılışta PRE ve CLE ile devreyi 100'e zorlamak.</p></details></li>
+    <li>2 bitlik, yönü seçilen bir sayıcı tasarla: C = 0 ise yukarı (0, 1, 2, 3, 0…), C = 1 ise aşağı (3, 2, 1, 0, 3…) saysın. T flip-flop kullan.
+      <details class="solution"><summary>Çözümü göster</summary>
+      <div class="table-wrap"><table class="tt"><thead><tr><th>Q₂</th><th>Q₁</th><th>C</th><th class="out">Q₂<sup>+</sup></th><th>Q₁<sup>+</sup></th><th class="out">T₂</th><th>T₁</th></tr></thead><tbody>
+      <tr><td>0</td><td>0</td><td>0</td><td class="out">0</td><td>1</td><td class="out">0</td><td class="one">1</td></tr>
+      <tr><td>0</td><td>0</td><td>1</td><td class="out">1</td><td>1</td><td class="out one">1</td><td class="one">1</td></tr>
+      <tr><td>0</td><td>1</td><td>0</td><td class="out">1</td><td>0</td><td class="out one">1</td><td class="one">1</td></tr>
+      <tr><td>0</td><td>1</td><td>1</td><td class="out">0</td><td>0</td><td class="out">0</td><td class="one">1</td></tr>
+      <tr><td>1</td><td>0</td><td>0</td><td class="out">1</td><td>1</td><td class="out">0</td><td class="one">1</td></tr>
+      <tr><td>1</td><td>0</td><td>1</td><td class="out">0</td><td>1</td><td class="out one">1</td><td class="one">1</td></tr>
+      <tr><td>1</td><td>1</td><td>0</td><td class="out">0</td><td>0</td><td class="out one">1</td><td class="one">1</td></tr>
+      <tr><td>1</td><td>1</td><td>1</td><td class="out">1</td><td>0</td><td class="out">0</td><td class="one">1</td></tr>
+      </tbody></table></div>
+      <p>T₁ her satırda 1 → <span class="m">T₁ = 1</span>. T₂, Q₁ ile C farklıyken 1 → <span class="m">T₂ = Q₁<span class="ov">C</span> + <span class="ov">Q₁</span>C = Q₁ ⊕ C</span>.</p></details></li>
+  </ol>
+
+  <h3>Sınırsız test</h3>
+  <div class="widget" id="w-quiz">
+    <div class="widget-head"><span class="dot" aria-hidden="true"></span><h4>Rastgele soru üretici</h4></div>
+    <div class="widget-body">
+      <div class="controls" style="margin-bottom:.6rem">
+        <div class="field"><label for="quiz-topic">Konu</label>
+          <select id="quiz-topic">
+            <option value="all">Hepsi karışık</option>
+            <option value="next">Truth table: yeni Q ne olur?</option>
+            <option value="trans">Transition table: girişler ne olmalı?</option>
+            <option value="wave">Zamanlama diyagramı</option>
+            <option value="conv">Flip-flop dönüşümleri</option>
+            <option value="design">LED ve sayıcı tasarımı</option>
+          </select></div>
+        <button class="btn ghost" type="button" id="quiz-new">Yeni soru</button>
+        <span class="quiz-score" id="quiz-score">0 / 0 doğru</span>
+      </div>
+      <div class="quiz-q" id="quiz-q"></div>
+      <div id="quiz-input"></div>
+      <div id="quiz-fb" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <nav class="lesson-nav" aria-label="Dersler arası geçiş">
+    <a href="08-latch-flipflop.html">Önceki: Latches and Flip Flops</a>
+    <a href="10-sirali-devreler.html">Sonraki: Sequential Circuits</a>
+  </nav>
+</section>
+
+    </main>
+  </div>
+
+  <script src="../assets/js/core.js"></script>
+  <script src="../assets/js/ui.js"></script>
+  <script src="../assets/js/kmap.js"></script>
+  <script src="../assets/js/lesson09.js"></script>
+</body>
+</html>

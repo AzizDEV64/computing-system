@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Latches and Flip Flops | YAM205</title>
+  <meta name="description" content="Ders 8: Enable, preset ve clear, clock sinyali, RS latch, clock'lu RS latch, level ve edge triggering, RS flip-flop ve zamanlama diyagramı. Etkileşimli devreler ve test.">
+  <link rel="icon" href="../favicon.ico" sizes="any">
+  <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
+  <meta name="theme-color" content="#0E3B30">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body data-lesson="08">
+  <a class="skip" href="#icerik">İçeriğe geç</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../index.html"><span class="brand-chip" aria-hidden="true"></span>YAM205</a>
+      <span class="crumb">Ders 8 / 12 <strong>Latches and Flip Flops</strong></span>
+      <span class="spacer"></span>
+      <button class="icon-btn" type="button" data-theme-toggle>Koyu tema</button>
+    </div>
+  </header>
+
+  <div class="lesson-head">
+    <div class="lesson-head-inner">
+      <p class="kicker">Ders 8, 26 Ekim 2026</p>
+      <h1>Latches and Flip Flops</h1>
+      <p>Şimdiye kadarki devrelerin hafızası yoktu: girişi değiştirince çıkış hemen değişiyordu. Bu derste bir biti <b>hatırlayan</b> ilk devreyi, RS latch'i kuracağız. Önce ona gereken kontrol hatlarını tanıyacağız: enable, preset, clear ve clock.</p>
+      <ul class="covers" aria-label="Bu dersin konuları">
+        <li>Enable</li>
+        <li>Preset ve Clear</li>
+        <li>Clock sinyali, Hz</li>
+        <li>RS latch</li>
+        <li>Level / edge triggering</li>
+        <li>RS flip-flop ve zamanlama</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="layout">
+    <nav class="toc" aria-label="Bu dersin bölümleri">
+      <details>
+        <summary>Bölümler</summary>
+        <ol>
+          <li><a href="#hafiza"><span class="n">1</span><span>Hafızalı devre</span></a></li>
+          <li><a href="#enable"><span class="n">2</span><span>Enable</span></a></li>
+          <li><a href="#preclr"><span class="n">3</span><span>Preset ve Clear</span></a></li>
+          <li><a href="#clock"><span class="n">4</span><span>Clock sinyali</span></a></li>
+          <li><a href="#rs"><span class="n">5</span><span>RS latch</span></a></li>
+          <li><a href="#rsclk"><span class="n">6</span><span>Clock'lu RS latch</span></a></li>
+          <li><a href="#tetik"><span class="n">7</span><span>Level ve edge triggering</span></a></li>
+          <li><a href="#ornek"><span class="n">8</span><span>RS flip-flop ve zamanlama</span></a></li>
+          <li><a href="#alistirma"><span class="n">9</span><span>Alıştırmalar ve test</span></a></li>
+        </ol>
+      </details>
+    </nav>
+
+    <main class="content" id="icerik">
+
+<!-- ============================================================ 1 -->
+<section id="hafiza">
+  <h2><span class="n">1</span>Hafızalı devre</h2>
+  <p class="lead">Encoder, decoder, MUX gibi devrelerin çıkışı yalnızca <b>o anki</b> girişlere bağlıydı. Bu devrelere kombinasyonel denir. Bu derste çıkışı <b>önceki durumuna da</b> bağlı olan devrelere geçiyoruz.</p>
+  <p>Bir lambanın düğmesini düşün. Basıp çektiğinde lamba yanık kalıyor, yani devre "en son açık dendi" bilgisini hatırlıyor. Bilgisayardaki her bit de böyle bir devrede saklanıyor. Bu devrenin en basit hali <b>latch</b>, saatle (clock) çalışan hali <b>flip-flop</b>.</p>
+  <p>Latch'e gelmeden önce hoca üç kontrol hattını anlatmış: <b>enable</b> (devreyi açıp kapatır), <b>preset/clear</b> (çıkışı zorla 1 ya da 0 yapar) ve <b>clock</b> (devreye "ne zaman" çalışacağını söyler). Sırayla bakalım.</p>
+</section>
+
+<!-- ============================================================ 2 -->
+<section id="enable">
+  <h2><span class="n">2</span>Enable (EN)</h2>
+  <p class="lead">Enable, devrenin açma/kapama düğmesi. Hocanın tanımı: <b>EN = 1 → devre açık</b>, <b>EN = 0 → devre kapalı</b>.</p>
+  <p>Hoca örneği 6. dersteki 4×1 MUX üzerinden vermiş: I₀–I₃ girişleri, S₁S₀ seçme hatları ve bunlara ek olarak bir EN hattı. EN = 0 iken MUX hangi girişin seçildiğine bakmadan F = 0 verir.</p>
+  <div class="example">
+    <div class="example-head"><h4>Bir kapıya enable eklemek</h4><span class="src">Hocanın örneği</span></div>
+    <div class="example-body">
+      <ol class="steps">
+        <li><b>AND kapısı</b>: EN'i kapıya üçüncü giriş olarak bağla. <span class="m">F = A·B·EN</span>. EN = 0 ise AND'in bir girişi 0 olduğundan F = 0. EN = 1 ise F, A ve B'ye bağlı.</li>
+        <li><b>OR kapısı</b>: Burada EN'i OR'a giriş olarak ekleyemezsin, çünkü EN = 1 olunca çıkışı 1'e zorlar. Hoca bu yüzden OR'un çıkışını EN ile bir AND'e sokmuş: <span class="m">F = (A + B)·EN</span>.</li>
+      </ol>
+      <p class="answer">Kural: enable her zaman bir <b>AND</b> ile eklenir. EN = 0 → F = 0, EN = 1 → F normal çalışır.</p>
+    </div>
+  </div>
+  <div class="circuit" id="c-en">
+    <div class="circuit-head"><h4>OR kapısına enable: girişlere bas</h4><div class="pins" aria-label="Girişler"></div></div>
+    <div class="circuit-svg">
+      <svg data-gen="en" role="img" aria-label="A ve B bir OR kapısına giriyor. OR'un çıkışı EN ile bir AND kapısına giriyor ve F'yi veriyor."></svg>
+    </div>
+    <div class="circuit-foot"><div class="row"><span data-v="note"></span></div></div>
+  </div>
+</section>
+
+<!-- ============================================================ 3 -->
+<section id="preclr">
+  <h2><span class="n">3</span>Preset ve Clear</h2>
+  <p class="lead">İki zorlama hattı. <b>CLE (clear) = 1 → çıkış = 0</b>. <b>PRE (preset) = 1 → çıkış = 1</b>. Girişler ne olursa olsun çıkışı istediğimiz değere çakarlar.</p>
+  <p>Hoca bir blok çizmiş: N bitlik giriş, 1 bitlik çıkış, altta EN ve PRE, üstte CLE. Hatın üstündeki eğik çizgi ve "N" o hattın N tane kablo olduğunu gösterir.</p>
+  <div class="example">
+    <div class="example-head"><h4>Kapılara CLE ve PRE eklemek</h4><span class="src">Hocanın örneği</span></div>
+    <div class="example-body">
+      <ol class="steps">
+        <li><b>AND'e CLE</b>: CLE = 1 olunca çıkış 0 olmalı. CLE'yi bir NOT'tan geçir, AND'e bağla: <span class="m">F = A·B·<span class="ov">CLE</span></span>. Hoca bunu iki şekilde çizmiş: üç girişli tek AND ya da önce A·B, sonra ikinci bir AND ile <span class="ov">CLE</span>. İkisi aynı.</li>
+        <li><b>OR'a CLE</b>: OR'un çıkışını <span class="ov">CLE</span> ile AND'le: <span class="m">F = (A + B)·<span class="ov">CLE</span></span>.</li>
+        <li><b>AND'e PRE</b>: PRE = 1 olunca çıkış 1 olmalı. AND'in çıkışını PRE ile OR'la: <span class="m">F = A·B + PRE</span>.</li>
+        <li><b>OR'a PRE</b>: PRE doğrudan OR'un üçüncü girişi olur: <span class="m">F = A + B + PRE</span>.</li>
+      </ol>
+      <p class="answer">Clear → <span class="ov">CLE</span> ile <b>AND</b> &nbsp;&nbsp; Preset → PRE ile <b>OR</b></p>
+      <p>Enable ile clear'ın benzerliğine dikkat et. İkisi de AND ile ekleniyor, fark şu: enable 0 iken devreyi kapatıyor, clear 1 iken çıkışı sıfırlıyor (bu yüzden clear'ın önünde NOT var).</p>
+    </div>
+  </div>
+  <div class="circuit" id="c-pc">
+    <div class="circuit-head"><h4>AND kapısına PRE ve CLE: girişlere bas</h4><div class="pins" aria-label="Girişler"></div></div>
+    <div class="circuit-svg">
+      <svg data-gen="pc" role="img" aria-label="A ve B bir AND kapısına giriyor, çıkışı PRE ile OR'lanıyor. Sonuç CLE'nin tersiyle AND'lenip F'yi veriyor."></svg>
+    </div>
+    <div class="circuit-foot"><div class="row"><span data-v="note"></span></div></div>
+  </div>
+  <p class="hint">Bu devrede ikisini birlikte kullandık, böylece PRE ve CLE'yi aynı anda 1 yapınca ne olduğunu görebilirsin. Bir çıkış aynı anda hem 0 hem 1 olamaz. Bu devre clear'ı kazandırıyor, ama gerçek bir latch'te bu durum <b>istenmeyen durum</b> sayılır. 8. bölümde hocanın örneğinde bunu göreceğiz.</p>
+</section>
+
+<!-- ============================================================ 4 -->
+<section id="clock">
+  <h2><span class="n">4</span>Clock sinyali</h2>
+  <p class="lead">Clock, sürekli 0 → 1 → 0 → 1 diye gidip gelen kare dalga. Devreye bir orkestra şefi gibi "şimdi" der. Birimi <b>Hertz (Hz)</b>: saniyede kaç tam dalga (periyot) olduğu.</p>
+  <div class="table-wrap"><table class="data" style="width:auto">
+    <thead><tr><th>Ön ek</th><th>Değer</th><th>Örnek</th></tr></thead>
+    <tbody>
+      <tr><td>Kilo (k)</td><td>10³</td><td>1 kHz = 1 000 Hz</td></tr>
+      <tr><td>Mega (M)</td><td>10⁶</td><td>1 MHz = 1 000 000 Hz</td></tr>
+      <tr><td>Giga (G)</td><td>10⁹</td><td>4 GHz işlemci</td></tr>
+      <tr><td>Tera (T)</td><td>10¹²</td><td></td></tr>
+      <tr><td>Peta (P)</td><td>10¹⁵</td><td></td></tr>
+      <tr><td>Exa (E)</td><td>10¹⁸</td><td></td></tr>
+    </tbody>
+  </table></div>
+  <p>Frekans f ise bir periyodun süresi <span class="m">T = 1 / f</span>. 4 GHz bir işlemcinin clock'u saniyede 4·10⁹ kez gidip gelir.</p>
+  <div class="note warn">
+    <span class="note-title">Hocanın çizimindeki süre</span>
+    <p>Hoca "4 GHz CPU" yazıp clock'un 1 ve 0 kısımlarının üstüne 1 ns yazmış. 4 GHz için bir periyot <span class="m">1 / (4·10⁹) = 0,25 ns</span>, yani 1 kısmı 0,125 ns, 0 kısmı 0,125 ns. 1 ns'lik bir periyot 1 GHz'e karşılık gelir. Hesap sorusunda T = 1/f formülünü kullan.</p>
+  </div>
+  <div class="widget" id="w-hz">
+    <div class="widget-head"><span class="dot" aria-hidden="true"></span><h4>Dene: frekanstan periyoda</h4></div>
+    <div class="widget-body">
+      <div class="controls">
+        <div class="field"><label for="hz-val">Frekans</label><input id="hz-val" type="number" min="0.001" step="any" value="4"></div>
+        <div class="field"><label for="hz-unit">Birim</label>
+          <select id="hz-unit"><option value="0">Hz</option><option value="3">kHz</option><option value="6">MHz</option><option value="9" selected>GHz</option><option value="12">THz</option></select></div>
+      </div>
+      <div class="wout" id="hz-out" aria-live="polite"></div>
+    </div>
+  </div>
+  <h3>Active-high ve active-low</h3>
+  <p>Hoca clock'u bir AND kapısının girişine bağlamış: <span class="m">F = A·B·CLK</span>. Kapı yalnızca CLK = 1 iken çalışır. Buna <b>active-high</b> denir. İkinci çizimde clock önce bir NOT'tan geçiyor: kapı CLK = 0 iken çalışır. Buna da <b>active-low</b> denir.</p>
+  <ul>
+    <li><b>1 → Active-High</b>: sinyal 1 iken etkin.</li>
+    <li><b>0 → Active-Low</b>: sinyal 0 iken etkin. Şemalarda girişteki küçük daire (balon) ya da adın üstündeki çizgi (<span class="ov">PRE</span>) active-low demektir.</li>
+  </ul>
+</section>
+
+<!-- ============================================================ 5 -->
+<section id="rs">
+  <h2><span class="n">5</span>RS latch</h2>
+  <p class="lead">İki NOR kapısı, birinin çıkışı ötekinin girişine bağlanınca bir biti hatırlayan devre ortaya çıkıyor. Girişler <b>Reset (R)</b> ve <b>Set (S)</b>, çıkışlar <b>Q</b> ve tersi <b>Q'</b> (<span class="ov">Q</span>).</p>
+  <figure class="hoca-fig" style="max-width:360px"><img src="../assets/img/hoca/l8-rs-latch.png" alt="Hocanın el yazısıyla çizdiği çapraz bağlı iki NOR kapısı: üstte Reset girişi, altta Set girişi"><figcaption>Hocanın notu: RS latch. Kırmızı kesikli kutu latch'in sınırı.</figcaption></figure>
+  <p>Devrenin sırrı geri besleme. Üst NOR'un girişleri R ve Q', çıkışı Q. Alt NOR'un girişleri S ve Q, çıkışı Q'. Hatırla: NOR'un girişlerinden biri 1 ise çıkışı 0.</p>
+  <ol class="steps">
+    <li><b>Set = 1, Reset = 0</b>: Alt NOR'a 1 giriyor → Q' = 0. Üst NOR'un iki girişi de 0 (R ve Q') → <b>Q = 1, Q' = 0</b>. Latch "set" edildi.</li>
+    <li><b>Set = 0, Reset = 1</b>: Üst NOR'a 1 giriyor → Q = 0. Alt NOR'un iki girişi de 0 → <b>Q = 0, Q' = 1</b>. Latch "reset" edildi.</li>
+    <li><b>Set = 0, Reset = 0</b>: Hiçbir giriş zorlamıyor, kapılar birbirinin çıkışını tutuyor. <b>Q = Q, Q' = Q'</b>: önceki değer korunuyor. Hafıza bu satır.</li>
+    <li><b>Set = 1, Reset = 1</b>: İki NOR'a da 1 giriyor → Q = 0 ve Q' = 0. Q ile tersi aynı anda 0 olamaz, ayrıca girişler aynı anda 0'a dönerse hangi değerin kalacağı belli olmaz. Hoca buna <b>Unwanted State</b> (istenmeyen durum) demiş.</li>
+  </ol>
+  <div class="circuit" id="c-rs">
+    <div class="circuit-head"><h4>RS latch: girişlere bas, sonra ikisini de 0 yap</h4><div class="pins" aria-label="Girişler"></div></div>
+    <div class="circuit-svg">
+      <svg data-gen="rs" role="img" aria-label="R girişi üst NOR'a, S girişi alt NOR'a giriyor. Üst NOR'un çıkışı Q alt NOR'a, alt NOR'un çıkışı Q' üst NOR'a geri bağlı."></svg>
+    </div>
+    <div class="circuit-foot"><div class="row"><span data-v="note"></span></div></div>
+  </div>
+  <p class="hint">Hoca çizimin yanına Q = 0, Q' = 1 yazmış. Bu, latch'in başlangıç durumu (reset edilmiş hali). Devre de bu durumda başlıyor.</p>
+</section>
+
+<!-- ============================================================ 6 -->
+<section id="rsclk">
+  <h2><span class="n">6</span>Clock'lu RS latch</h2>
+  <p class="lead">Düz RS latch girişler değiştiği an tepki verir. Ne zaman tepki vereceğini biz seçmek istiyoruz. Çözüm: R ve S'yi latch'e girmeden önce <b>CLK ile AND'le</b>.</p>
+  <figure class="hoca-fig" style="max-width:360px"><img src="../assets/img/hoca/l8-rs-clk.png" alt="Hocanın çizimi: R ve S birer AND kapısında CLK ile birleşip çapraz bağlı NOR kapılarına giriyor"><figcaption>Hocanın notu: clock'lu R-S latch. Sağına bloğunu da çizmiş: R, CLK, S girişleri ve Q, Q̄ çıkışları.</figcaption></figure>
+  <ul>
+    <li><b>CLK = 0</b>: İki AND'in çıkışı da 0. Latch R = S = 0 görür → önceki değeri korur. R ve S ne olursa olsun fark etmez.</li>
+    <li><b>CLK = 1</b>: AND'ler R ve S'yi olduğu gibi geçirir. Devre 5. bölümdeki düz RS latch gibi çalışır.</li>
+  </ul>
+  <p>Yani bu, 4. bölümdeki active-high clock'un latch'e uygulanmış hali. Clock bir kapı görevlisi gibi: kapı açıkken (CLK = 1) R ve S içeri girebiliyor.</p>
+  <div class="circuit" id="c-rsclk">
+    <div class="circuit-head"><h4>Clock'lu RS latch: CLK = 0 iken R ve S'yi değiştirmeyi dene</h4><div class="pins" aria-label="Girişler"></div></div>
+    <div class="circuit-svg">
+      <svg data-gen="rsclk" class="wide" role="img" aria-label="R ve S girişleri CLK ile ayrı ayrı AND'leniyor. AND çıkışları çapraz bağlı iki NOR kapısına giriyor ve Q ile Q' çıkışlarını veriyor."></svg>
+    </div>
+    <div class="circuit-foot"><div class="row"><span data-v="note"></span></div></div>
+  </div>
+</section>
+
+<!-- ============================================================ 7 -->
+<section id="tetik">
+  <h2><span class="n">7</span>Level ve edge triggering</h2>
+  <p class="lead">Clock'a iki şekilde bakılabilir: sinyalin <b>seviyesine</b> (1 mi 0 mı?) ya da seviyenin <b>değiştiği ana</b> (0'dan 1'e mi geçiyor?).</p>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>Tür</th><th>Ne zaman çalışır?</th><th>Şemadaki işaret</th></tr></thead>
+    <tbody>
+      <tr><td rowspan="2"><b>Level triggered</b></td><td>Active-high: CLK = 1 olduğu <b>süre boyunca</b></td><td>CLK düz çizgiyle girer</td></tr>
+      <tr><td>Active-low: CLK = 0 olduğu süre boyunca</td><td>CLK girişinde balon</td></tr>
+      <tr><td rowspan="2"><b>Edge triggered</b></td><td>Rising edge: CLK 0 → 1 olduğu <b>anda</b></td><td>Girişte üçgen (▷)</td></tr>
+      <tr><td>Falling edge: CLK 1 → 0 olduğu anda</td><td>Balon + üçgen</td></tr>
+    </tbody>
+  </table></div>
+  <div class="circuit">
+    <div class="circuit-head"><h4>Clock'un parçaları ve dört sembol</h4></div>
+    <div class="circuit-svg"><svg data-gen="symbols" role="img" aria-label="Bir kare dalga. Yükselen kenarlar yeşil yukarı oklarla, düşen kenarlar kırmızı aşağı oklarla gösteriliyor. Altında dört blok: active-high, active-low, rising edge ve falling edge clock girişleri."></svg></div>
+  </div>
+  <p>Hoca dalganın üstüne yükselen kenarlara yeşil, düşen kenarlara kırmızı ok çizmiş. Gerçek sinyalde kenar dik değil, biraz eğiktir. Hocanın ikinci çizimi bunu gösteriyor.</p>
+  <p><b>Latch</b> ile <b>flip-flop</b> arasındaki fark tam olarak bu: latch seviyeye bakar (level triggered), flip-flop kenara bakar (edge triggered). Bir flip-flop'un çıkışı clock periyodunda <b>yalnızca bir kez</b> değişebilir.</p>
+  <div class="widget" id="w-edge">
+    <div class="widget-head"><span class="dot" aria-hidden="true"></span><h4>Dene: aynı girişler, iki farklı tetikleme</h4></div>
+    <div class="widget-body">
+      <p>Aşağıdaki S ve R dalgalarında bir hücreye basarak değeri değiştir. Level triggered latch ile rising edge flip-flop'un Q çıkışları alt satırlarda hesaplanıyor.</p>
+      <div class="circuit-svg" style="padding:0"><svg id="edge-svg" class="wide" role="img" aria-label="CLK, S, R dalgaları ve iki Q çıkışı"></svg></div>
+      <div class="wout" id="edge-out" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 8 -->
+<section id="ornek">
+  <h2><span class="n">8</span>RS flip-flop ve zamanlama diyagramı</h2>
+  <p class="lead">Hoca RS flip-flop'u, CLK girişinde üçgen olan bir blokla çizmiş. Sonra PRE ve CLE'li bir bloğun zamanlama diyagramından Q'yu bulmuş. Sınavda büyük ihtimalle bu tip soru çıkacak.</p>
+  <div class="example">
+    <div class="example-head"><h4>Active-High CLK RS FF</h4><span class="src">Hocanın tablosu</span></div>
+    <div class="example-body">
+      <div class="hoca-row">
+        <div class="table-wrap" style="flex:1 1 260px"><table class="tt" style="width:auto">
+          <thead><tr><th>CLK</th><th>R</th><th>S</th><th class="out">Q</th><th>Q̄</th></tr></thead>
+          <tbody>
+            <tr><td>0</td><td>X</td><td>X</td><td class="out">Q</td><td>Q̄</td></tr>
+            <tr><td>1</td><td>0</td><td>0</td><td class="out">Q</td><td>Q̄</td></tr>
+            <tr><td>1</td><td>0</td><td>1</td><td class="out one">1</td><td>0</td></tr>
+            <tr><td>1</td><td>1</td><td>0</td><td class="out">0</td><td class="one">1</td></tr>
+            <tr><td>1</td><td>1</td><td>1</td><td class="out" colspan="2">Unwanted</td></tr>
+          </tbody>
+        </table></div>
+        <figure class="hoca-fig" style="max-width:220px"><img src="../assets/img/hoca/l8-rs-ff-tablo.png" alt="Hocanın el yazısıyla Active-High CLK RS FF tablosu"><figcaption>Hocanın notu</figcaption></figure>
+      </div>
+      <p>İlk satırdaki X burada "fark etmez" demek: CLK = 0 iken R ve S'ye bakılmaz. Tablodaki Q, "önceki değer aynen kalır" anlamına geliyor.</p>
+    </div>
+  </div>
+
+  <div class="example">
+    <div class="example-head"><h4>Example: PRE ve CLE'li zamanlama diyagramı</h4><span class="src">Hocanın örneği</span></div>
+    <div class="example-body">
+      <figure class="hoca-fig" style="max-width:460px"><img src="../assets/img/hoca/l8-zamanlama.png" alt="Hocanın zamanlama diyagramı: R, S, CLK, PRE ve CLE dalgaları ve altında X, X, çizgi, X, Q, Q olarak işaretlenmiş Q satırı"><figcaption>Hocanın notu: X = unwanted</figcaption></figure>
+      <p>Önce kuralları koyalım. Blokta PRE girişinde balon var, adının üstünde de çizgi (<span class="ov">PRE</span>): <b>PRE active-low</b>, yani PRE = 0 iken çıkışı 1'e zorlar. CLE'nin balonu yok, 3. bölümdeki gibi <b>active-high</b>: CLE = 1 iken çıkışı 0'a zorlar. Clock active-high.</p>
+      <p>Her dilimde sırayla şu sorulara bak:</p>
+      <ol class="steps">
+        <li>PRE ve CLE <b>ikisi birden</b> aktif mi? (<span class="ov">PRE</span> = 0 ve CLE = 1) → <b>X</b>, istenmeyen durum.</li>
+        <li>Sadece biri aktif mi? <span class="ov">PRE</span> = 0 → Q = 1. CLE = 1 → Q = 0. Clock'a bakılmaz.</li>
+        <li>İkisi de pasifse normal RS flip-flop tablosu: CLK = 0 → Q korunur. CLK = 1 → R ve S'ye bak.</li>
+      </ol>
+      <p>Hoca kesik çizgileri clock'un kenarlarına çizmiş. Aşağıda diyagram bu çizgilere göre 8 dilime bölündü. Dilimler arasında gezin:</p>
+    </div>
+  </div>
+  <div class="widget" id="w-timing">
+    <div class="widget-head"><span class="dot" aria-hidden="true"></span><h4>Hocanın diyagramı, dilim dilim</h4></div>
+    <div class="widget-body">
+      <div class="controls" style="margin-bottom:.6rem">
+        <button class="btn ghost" type="button" id="tm-prev">Önceki dilim</button>
+        <button class="btn" type="button" id="tm-next">Sonraki dilim</button>
+      </div>
+      <div class="circuit-svg" style="padding:0"><svg id="tm-svg" class="wide" role="img" aria-label="R, S, CLK, PRE ve CLE dalgaları, hocanın Q satırı ve hesaplanan Q satırı"></svg></div>
+      <div class="wout" id="tm-out" aria-live="polite"></div>
+    </div>
+  </div>
+  <div class="note warn">
+    <span class="note-title">5. dilimde hocayla farkımız</span>
+    <p>Hoca 5. dilime X yazmış, çünkü orada R = S = 1. Ama bu dilimde CLK = 0, yani flip-flop R ve S'ye bakmıyor ve Q önceki değeri olan 1'de kalıyor. R = S = 1 ancak CLK = 1 iken istenmeyen durumdur (tablonun son satırı). Hocanın X'i, "R = S = 1 görünce X yaz" demek, clock'u hesaba katmıyor. Sınavda hangi yorumu beklediğini hocaya sormak iyi olur.</p>
+  </div>
+  <p class="hint">Hocanın çiziminde R, 6. dilimin sonuna doğru 1'e çıkıyor. Dilimleri kesik çizgilere göre okuduğumuz için bu küçük kaymayı yok saydık.</p>
+</section>
+
+<!-- ============================================================ 9 -->
+<section id="alistirma">
+  <h2><span class="n">9</span>Alıştırmalar ve test</h2>
+  <h3>Çözümlü alıştırmalar</h3>
+  <ol class="exercises">
+    <li>Bir OR kapısına enable eklemek için EN neden OR'un girişine bağlanmaz?
+      <details class="solution"><summary>Çözümü göster</summary><p>EN = 1 iken OR'un çıkışı her zaman 1 olurdu, EN = 0 iken de devre kapanmazdı. Doğrusu çıkışı EN ile AND'lemek: <span class="m">F = (A + B)·EN</span>.</p></details></li>
+    <li>F = A·B·<span class="ov">CLE</span> + PRE devresinde A = 1, B = 1, CLE = 1, PRE = 0 ise F kaçtır?
+      <details class="solution"><summary>Çözümü göster</summary><p><span class="ov">CLE</span> = 0 → A·B·<span class="ov">CLE</span> = 0. PRE = 0. <b>F = 0</b>: clear çıkışı sıfırladı.</p></details></li>
+    <li>2,5 GHz bir işlemcinin clock periyodu kaç ns'dir?
+      <details class="solution"><summary>Çözümü göster</summary><p>T = 1 / (2,5·10⁹) = 0,4·10⁻⁹ s = <b>0,4 ns</b>.</p></details></li>
+    <li>RS latch'te Q = 1 iken önce S = 0, R = 1, sonra S = 0, R = 0 yapılıyor. Q kaç olur?
+      <details class="solution"><summary>Çözümü göster</summary><p>R = 1 latch'i reset eder → Q = 0. Sonra R = S = 0 → önceki değer korunur → <b>Q = 0</b>.</p></details></li>
+    <li>Clock'lu RS latch'te CLK = 0, R = 1, S = 0 ve Q = 1. Q kaçtır?
+      <details class="solution"><summary>Çözümü göster</summary><p>CLK = 0 iken AND'ler kapalı, latch R ve S'yi görmez → <b>Q = 1</b> kalır.</p></details></li>
+    <li>Bir blokta CLK girişinde balon ve üçgen var. Bu blok ne zaman çalışır?
+      <details class="solution"><summary>Çözümü göster</summary><p>Üçgen edge triggered, balon ters demek → <b>falling edge</b>: CLK 1'den 0'a düştüğü anda.</p></details></li>
+  </ol>
+
+  <h3>Sınırsız test</h3>
+  <div class="widget" id="w-quiz">
+    <div class="widget-head"><span class="dot" aria-hidden="true"></span><h4>Rastgele soru üretici</h4></div>
+    <div class="widget-body">
+      <div class="controls" style="margin-bottom:.6rem">
+        <div class="field"><label for="quiz-topic">Konu</label>
+          <select id="quiz-topic">
+            <option value="all">Hepsi karışık</option>
+            <option value="rs">RS latch</option>
+            <option value="clk">Clock'lu RS latch</option>
+            <option value="pc">Preset / Clear / Enable</option>
+            <option value="hz">Frekans ve periyot</option>
+            <option value="sym">Tetikleme sembolleri</option>
+          </select></div>
+        <button class="btn ghost" type="button" id="quiz-new">Yeni soru</button>
+        <span class="quiz-score" id="quiz-score">0 / 0 doğru</span>
+      </div>
+      <div class="quiz-q" id="quiz-q"></div>
+      <div id="quiz-input"></div>
+      <div id="quiz-fb" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <nav class="lesson-nav" aria-label="Dersler arası geçiş">
+    <a href="07-kombinasyonel-2.html">Önceki: Combinational Circuits 2</a>
+    <a href="09-flipflop-sayici.html">Sonraki: Flip Flops and Counters</a>
+  </nav>
+</section>
+
+    </main>
+  </div>
+
+  <script src="../assets/js/core.js"></script>
+  <script src="../assets/js/logic.js"></script>
+  <script src="../assets/js/ui.js"></script>
+  <script src="../assets/js/lesson08.js"></script>
+</body>
+</html>

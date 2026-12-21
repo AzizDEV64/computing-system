@@ -104,12 +104,17 @@
     ['04-karnaugh.html', 'Karnaugh Maps'],
     ['05-dont-care.html', "K-Maps with Don't Care"],
     ['06-kombinasyonel-1.html', 'Combinational Circuits 1'],
-    ['07-kombinasyonel-2.html', 'Combinational Circuits 2']
+    ['07-kombinasyonel-2.html', 'Combinational Circuits 2'],
+    ['08-latch-flipflop.html', 'Latches and Flip Flops'],
+    ['09-flipflop-sayici.html', 'Flip Flops and Counters'],
+    ['10-sirali-devreler.html', 'Sequential Circuits'],
+    ['11-register-hata.html', 'Shift Registers and Error Detection'],
+    ['12-hata-duzeltme.html', 'Error Detection and Error Correction']
   ];
   function initTopNav() {
     const bar = document.querySelector('.topbar-inner');
     if (!bar) return;
-    const lessonId = document.body.dataset.lesson;            // "01"…"07" ya da yok (ana sayfa)
+    const lessonId = document.body.dataset.lesson;            // "01"…"12" ya da yok (ana sayfa)
     const cur = lessonId ? parseInt(lessonId, 10) - 1 : -1;
     const inLessons = cur >= 0;
     const home = inLessons ? '../index.html' : 'index.html';
@@ -128,10 +133,10 @@
         : `<span class="tn-item tn-arrow" aria-disabled="true">${ICON.left}</span>`;
     }
     const label = inLessons
-      ? `<span class="tn-num">${num(cur)}</span><span class="tn-of">/07</span><span class="tn-title">${esc(LESSONS[cur][1])}</span>`
+      ? `<span class="tn-num">${num(cur)}</span><span class="tn-of">/${String(LESSONS.length).padStart(2, '0')}</span><span class="tn-title">${esc(LESSONS[cur][1])}</span>`
       : `<span>Dersler</span>`;
     h += `<details class="tn-menu"><summary class="tn-item" aria-label="Ders listesi">${label}${ICON.down}</summary>`;
-    h += `<div class="tn-panel"><div class="tn-panel-head"><span>Dersler</span><span>7 ders</span></div><ol>`;
+    h += `<div class="tn-panel"><div class="tn-panel-head"><span>Dersler</span><span>${LESSONS.length} ders</span></div><ol>`;
     LESSONS.forEach(([, title], i) => {
       h += `<li><a href="${href(i)}"${i === cur ? ' aria-current="page"' : ''}><span class="tn-num">${num(i)}</span>${esc(title)}</a></li>`;
     });

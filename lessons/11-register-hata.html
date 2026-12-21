@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shift Registers and Error Detection | YAM205</title>
+  <meta name="description" content="Ders 11: SISO, SIPO, PISO ve PIPO register'lar, halka register, parity ile hata algılama, parity üreten devre ve Hamming kodunda parity bitlerinin yerleşimi. Etkileşimli devreler ve test.">
+  <link rel="icon" href="../favicon.ico" sizes="any">
+  <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
+  <meta name="theme-color" content="#0E3B30">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body data-lesson="11">
+  <a class="skip" href="#icerik">İçeriğe geç</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../index.html"><span class="brand-chip" aria-hidden="true"></span>YAM205</a>
+      <span class="crumb">Ders 11 / 12 <strong>Shift Registers and Error Detection</strong></span>
+      <span class="spacer"></span>
+      <button class="icon-btn" type="button" data-theme-toggle>Koyu tema</button>
+    </div>
+  </header>
+
+  <div class="lesson-head">
+    <div class="lesson-head-inner">
+      <p class="kicker">Ders 11, 30 Kasım 2026</p>
+      <h1>Shift Registers and Error Detection</h1>
+      <p>Dersin iki parçası var. Önce flip-flop'ları yan yana dizip birkaç bitlik veri saklayan <b>register</b>'ları tanıyacağız. Sonra bu veri bir yerden bir yere giderken bozulursa bunu nasıl <b>fark edeceğimizi</b> göreceğiz.</p>
+      <ul class="covers" aria-label="Bu dersin konuları">
+        <li>SISO, SIPO, PISO, PIPO</li>
+        <li>Halka register</li>
+        <li>Parity check</li>
+        <li>Parity üreten devre</li>
+        <li>Hamming kodu</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="layout">
+    <nav class="toc" aria-label="Bu dersin bölümleri">
+      <details>
+        <summary>Bölümler</summary>
+        <ol>
+          <li><a href="#register"><span class="n">1</span><span>Register ve dört türü</span></a></li>
+          <li><a href="#siso"><span class="n">2</span><span>SISO</span></a></li>
+          <li><a href="#sipo"><span class="n">3</span><span>SIPO</span></a></li>
+          <li><a href="#piso"><span class="n">4</span><span>PISO</span></a></li>
+          <li><a href="#pipo"><span class="n">5</span><span>PIPO</span></a></li>
+          <li><a href="#halka"><span class="n">6</span><span>Halka register</span></a></li>
+          <li><a href="#parity"><span class="n">7</span><span>Parity ile hata algılama</span></a></li>
+          <li><a href="#uretec"><span class="n">8</span><span>Parity üreten devre</span></a></li>
+          <li><a href="#hamming"><span class="n">9</span><span>Hamming kodu</span></a></li>
+          <li><a href="#alistirma"><span class="n">10</span><span>Alıştırmalar ve test</span></a></li>
+        </ol>
+      </details>
+    </nav>
+
+    <main class="content" id="icerik">
+
+<!-- ============================================================ 1 -->
+<section id="register">
+  <h2><span class="n">1</span>Register ve dört türü</h2>
+  <p class="lead">Bir D flip-flop bir bit saklar. Dört tanesini yan yana koyup <b>aynı clock</b>'a bağlarsan 4 bitlik bir <b>register</b> elde edersin. Bilgisayarın işlemcisindeki register'lar tam olarak bu.</p>
+  <p>Register'a veri yazmanın da okumanın da iki yolu var:</p>
+  <ul>
+    <li><b>Seri (Serial)</b>: tek kablo, bitler sırayla, her clock'ta bir bit.</li>
+    <li><b>Paralel (Parallel)</b>: her bite ayrı kablo, bütün bitler aynı anda, tek clock'ta.</li>
+  </ul>
+  <p>Giriş ve çıkış için bu iki yol birleşince dört tür register çıkıyor. Adları ezberlemen gerekmiyor: <b>ilk iki harf girişi, son iki harf çıkışı</b> söyler.</p>
+  <div class="table-wrap"><table class="data left">
+    <thead><tr><th>Ad</th><th>Açılımı</th><th>Giriş</th><th>Çıkış</th></tr></thead>
+    <tbody>
+      <tr><td><b>SISO</b></td><td>Serial Input Serial Output</td><td>tek kablo, bit bit</td><td>tek kablo, bit bit</td></tr>
+      <tr><td><b>SIPO</b></td><td>Serial Input Parallel Output</td><td>tek kablo, bit bit</td><td>dört kablo, aynı anda</td></tr>
+      <tr><td><b>PISO</b></td><td>Parallel Input Serial Output</td><td>dört kablo, aynı anda</td><td>tek kablo, bit bit</td></tr>
+      <tr><td><b>PIPO</b></td><td>Parallel Input Parallel Output</td><td>dört kablo, aynı anda</td><td>dört kablo, aynı anda</td></tr>
+    </tbody>
+  </table></div>
+  <p>Seri yol yavaş ama tek kablo yeter. Paralel yol hızlı ama bit sayısı kadar kablo ister. Bu yüzden ikisi arasında çeviri yapan SIPO ve PISO çok kullanılır.</p>
+  <p class="hint">Bu dersteki bütün çizimlerde flip-flop'lar D₃, D₂, D₁, D₀ diye adlandırılıyor: en solda D₃, en sağda D₀. Register'ın içeriği de bu sırayla okunuyor: D₃D₂D₁D₀.</p>
+</section>
+
+<!-- ============================================================ 2 -->
+<section id="siso">
+  <h2><span class="n">2</span>SISO: seri gir, seri çık</h2>
+  <p class="lead">Dört D flip-flop zincir gibi dizilmiş: her flip-flop'un Q'su bir sonrakinin D'sine bağlı. Clock gelince <b>her bit bir sağa kayar</b>. Adındaki "shift" (kaydırma) buradan geliyor.</p>
+  <p>Her clock'ta üç şey aynı anda olur:</p>
+  <ol class="steps">
+    <li>Seri girişteki bit D₃'e girer.</li>
+    <li>D₃, D₂ ve D₁'deki bitler bir sağdaki flip-flop'a geçer.</li>
+    <li>D₀'daki bit seri çıkıştan dışarı çıkar.</li>
+  </ol>
+  <h3>Hocanın örneği: 1101'i yaz ve oku</h3>
+  <p>Register 0000 ile başlıyor ve içine 1101 yazmak istiyoruz. Burada dikkat: ilk giren bit en sağa, D₀'a kadar gidecek. O yüzden bitleri <b>D₀'ınkinden başlayarak</b> veriyoruz: 1, 0, 1, 1.</p>
+  <div class="table-wrap"><table class="tt">
+    <thead><tr><th class="txt">Clock</th><th class="txt">Seri giriş</th><th class="out">D₃</th><th>D₂</th><th>D₁</th><th>D₀</th></tr></thead>
+    <tbody>
+      <tr><td class="txt">başta</td><td class="txt">–</td><td class="out">0</td><td>0</td><td>0</td><td>0</td></tr>
+      <tr><td>1</td><td>1</td><td class="out one">1</td><td>0</td><td>0</td><td>0</td></tr>
+      <tr><td>2</td><td>0</td><td class="out">0</td><td class="one">1</td><td>0</td><td>0</td></tr>
+      <tr><td>3</td><td>1</td><td class="out one">1</td><td>0</td><td class="one">1</td><td>0</td></tr>
+      <tr class="hit"><td>4</td><td>1</td><td class="out one">1</td><td class="one">1</td><td>0</td><td class="one">1</td></tr>
+    </tbody>
+  </table></div>
+  <p>Hoca: <span class="en">"After 4th CLK we finished writing 1101."</span> Okumak için clock vermeye devam ediyoruz. D₀ her clock'tan sonra bir sonraki biti gösteriyor: 1, 0, 1, 1. Yazdığımız sırayla çıkıyorlar. 8. clock'ta son bit de dışarı itiliyor ve register boşalıyor.</p>
+  <figure class="hoca-fig" style="max-width:470px"><img src="../assets/img/hoca/l11-siso-dalga.png" alt="Hocanın dalga diyagramı: CLK, D3, D2, D1, D0. Writing starts, writing ends after 4th CLK, reading starts, reading ends işaretli"><figcaption>Hocanın notu: 1–4. clock yazma, 5–8. clock okuma</figcaption></figure>
+  <div data-reg="siso"></div>
+  <p class="answer">4 bit için SISO'da yazma 4, okuma 4 clock: toplam 8 clock.</p>
+</section>
+
+<!-- ============================================================ 3 -->
+<section id="sipo">
+  <h2><span class="n">3</span>SIPO: seri gir, paralel çık</h2>
+  <p class="lead">Devre SISO ile aynı. Tek fark: her flip-flop'un Q'su ayrıca yukarı çıkıp dışarı veriliyor. Bunlar Q₃, Q₂, Q₁, Q₀ <b>paralel çıkışları</b>.</p>
+  <p>Yazma aynı şekilde 4 clock sürer. Ama okumak için beklemeye gerek yok: 4. clock'tan sonra dört bit Q₃Q₂Q₁Q₀ uçlarında <b>aynı anda</b> hazır. Hoca: <span class="en">"It can be read."</span></p>
+  <figure class="hoca-fig" style="max-width:380px"><img src="../assets/img/hoca/l11-sipo-dalga.png" alt="Hocanın SIPO dalga diyagramı: dört clock sonunda D3 D2 D1 D0 = 1101, It can be read"><figcaption>Hocanın notu: 4. clock'tan sonra 1101 okunabilir</figcaption></figure>
+  <div data-reg="sipo"></div>
+  <p>Hocanın çiziminde bir de <b>Reset</b> hattı var: bütün flip-flop'ların R girişine gidiyor ve register'ı tek seferde 0000 yapıyor. Yeni bir veri yazmadan önce kullanılır.</p>
+</section>
+
+<!-- ============================================================ 4 -->
+<section id="piso">
+  <h2><span class="n">4</span>PISO: paralel gir, seri çık</h2>
+  <p class="lead">Burada her flip-flop'un önünde bir <b>MUX</b> var (6. ders). MUX iki şeyden birini seçip D'ye verir: dışarıdan gelen paralel girişi ya da soldaki flip-flop'un çıkışını.</p>
+  <figure class="hoca-fig" style="max-width:520px"><img src="../assets/img/hoca/l11-piso.png" alt="Hocanın PISO çizimi: her D flip-flop'un önünde bir MUX, altta IN3, IN2, IN1, IN0 paralel girişleri, sağda serial data out"><figcaption>Hocanın notu: PISO</figcaption></figure>
+  <p>Bütün MUX'ların seçme ucu ortak bir hatta bağlı. Hoca çizmemiş, biz ona <b>Load</b> diyelim:</p>
+  <ul>
+    <li><b>Load = 1</b>: MUX'lar IN₃–IN₀'ı seçer. Clock gelince dört bit <b>aynı anda</b> yüklenir.</li>
+    <li><b>Load = 0</b>: MUX'lar soldaki flip-flop'u seçer. Devre SISO gibi davranır, her clock'ta bitler bir sağa kayar.</li>
+  </ul>
+  <p>Kullanımı iki aşamalı: önce Load = 1 yapıp bir clock ver, sonra Load = 0 yapıp bitleri tek tek dışarı kaydır. Yüklemeden hemen sonra IN₀ zaten D₀'da, yani çıkışta. Sonraki clock'larda sırayla IN₁, IN₂, IN₃ çıkar.</p>
+  <div data-reg="piso"></div>
+  <p class="hint">İlk MUX'un kaydırma girişi dışarıdan bir değere bağlı (hocanın çiziminde yeşil "1"). Kaydırma sırasında D₃'e bu değer girer, okunan bitleri etkilemez.</p>
+</section>
+
+<!-- ============================================================ 5 -->
+<section id="pipo">
+  <h2><span class="n">5</span>PIPO: paralel gir, paralel çık</h2>
+  <p class="lead">En basit register. Flip-flop'lar arasında bağlantı yok: her birinin kendi girişi (D₃–D₀) ve kendi çıkışı (Q₃–Q₀) var, sadece clock ortak.</p>
+  <p>Tek bir clock'ta dört bit birden yazılır ve hemen okunur. Kaydırma olmadığı için hoca bunun başlığına "Shift" yazmamış, sadece <b>Register (PIPO)</b> demiş.</p>
+  <div data-reg="pipo"></div>
+</section>
+
+<!-- ============================================================ 6 -->
+<section id="halka">
+  <h2><span class="n">6</span>Halka register</h2>
+  <p class="lead">SISO'nun seri çıkışını tekrar seri girişine bağlarsan, dışarı çıkan bit kaybolmaz: başa döner. Bitler register'ın içinde sonsuza kadar döner.</p>
+  <figure class="hoca-fig" style="max-width:560px"><img src="../assets/img/hoca/l11-halka.png" alt="Hocanın çizimi: serial data out üstten dolaşıp serial data in'e bağlı, 1 to Set ve 1 to Reset uçları, sağda D3 D2 D1 D0 dalgaları ve 1000 = 8, 0100 = 4, 0010 = 2, 0001 = 1, 1000 = 8"><figcaption>Hocanın notu: tek bir 1 sağa doğru dönüyor</figcaption></figure>
+  <p>Başlangıçta içeride tek bir 1 olsun diye hoca ilk flip-flop'a <b>1 to Set</b>, diğerlerine <b>1 to Reset</b> yazmış: register 1000'den başlıyor. Sonra her clock'ta 1 bir sağa geçiyor:</p>
+  <p class="formula"><span class="m">1000 = 8 → 0100 = 4 → 0010 = 2 → 0001 = 1 → 1000 = 8</span></p>
+  <p>Değer her adımda yarıya iniyor, 4 clock'ta bir başa dönüyor. Sırayla yanan ışıklarda ya da dört işi sırayla açıp kapatmakta kullanılır. Kitaplarda adı <span class="en">ring counter</span>.</p>
+  <div data-reg="ring"></div>
+</section>
+
+<!-- ============================================================ 7 -->
+<section id="parity">
+  <h2><span class="n">7</span>Parity ile hata algılama</h2>
+  <p class="lead">Veri bir yerden bir yere giderken (kablo, radyo, disk) bir bit 0'dan 1'e ya da 1'den 0'a dönebilir. Alıcı bunu nasıl fark eder? En basit yol <b>parity</b>: 1'lerin sayısının tek mi çift mi olduğuna bakmak.</p>
+  <ul>
+    <li><b>101101</b>: 4 tane 1 → çift → <b>even parity</b></li>
+    <li><b>111011</b>: 5 tane 1 → tek → <b>odd parity</b></li>
+  </ul>
+
+  <h3>Fikir</h3>
+  <p>Kaynak (source) ve hedef (destination) önceden anlaşır: "Gönderdiğimiz her mesajda 1'lerin sayısı <b>tek</b> olacak." Hedef gelen mesajda 1'leri sayar. Sayı çift çıkarsa bir bit bozulmuş demektir.</p>
+  <figure class="hoca-fig" style="max-width:470px"><img src="../assets/img/hoca/l11-parity.png" alt="Hocanın notu: kaynaktan hedefe 10101 gönderiliyor, 10111 ulaşıyor. 11011 gönderiliyor, 11011 ulaşıyor. Altta parity biti eklenmiş mesajlar ve PB Message kutuları"><figcaption>Hocanın notu: parity check</figcaption></figure>
+  <ol class="steps">
+    <li><b>Hocanın 1. örneği.</b> İki taraf odd parity'de anlaşmış. Kaynak <b>10101</b> gönderiyor (3 tane 1, tek). Yolda 4. bit bozuluyor, hedefe <b>10111</b> geliyor: 4 tane 1, çift. Anlaşma tek demişti → <b>hata var</b>.</li>
+    <li><b>Hocanın 2. örneği.</b> <b>11011</b> gönderiliyor ve aynen ulaşıyor. İki uçta da parite aynı (even) → hata görünmüyor.</li>
+  </ol>
+
+  <h3>Parity biti</h3>
+  <p>Mesajın kendisi tek de olabilir çift de. Anlaşmayı her zaman tutturmak için mesajın sonuna fazladan bir bit eklenir: <b>parity bit</b>. Değeri, toplam 1 sayısını anlaşmaya uydurur. Hocanın odd parity örnekleri:</p>
+  <ul>
+    <li>Mesaj 10101: 3 tane 1, zaten tek → parity biti <b>0</b> → gönderilen <b>10101<u>0</u></b></li>
+    <li>Mesaj 11011: 4 tane 1, çift → parity biti <b>1</b> → gönderilen <b>11011<u>1</u></b></li>
+  </ul>
+  <p>Hoca son çizimde parity bitini (PB) mesajın başına koymuş. Başta ya da sonda olması fark etmez, yeter ki iki taraf aynı yerde anlaşsın.</p>
+
+  <div class="widget" id="w-parity">
+    <div class="widget-head"><span class="dot" aria-hidden="true"></span><h4>Dene: mesaj gönder, yolda boz</h4></div>
+    <div class="widget-body"></div>
+  </div>
+
+  <h3>Parity'nin sınırı: iki hata</h3>
+  <figure class="hoca-fig" style="max-width:420px"><img src="../assets/img/hoca/l11-iki-hata.png" alt="Hocanın notu: 101101 ve parity biti 0 gönderiliyor, iki biti değişmiş 110101 ve 0 ulaşıyor, ikisi de even parity"><figcaption>Hocanın notu: iki bit değişti, parite yine çift</figcaption></figure>
+  <p>Even parity ile 101101 + <b>0</b> gönderiliyor. Yolda 2. ve 3. bit bozuluyor, <b>110101</b> + 0 geliyor. 1'lerin sayısı yine 4, yine çift: alıcı hiçbir şey fark etmez.</p>
+  <div class="note warn">
+    <span class="note-title">Parity neyi yakalar, neyi yakalayamaz?</span>
+    <p>Bir bit bozulunca 1 sayısı bir artar ya da azalır, tek/çift değişir: <b>yakalanır</b>. İki bit bozulunca değişimler birbirini götürür: <b>yakalanmaz</b>. Kısaca parity <b>tek sayıda</b> hatayı görür, çift sayıda hatayı göremez. Hatanın <b>hangi bitte</b> olduğunu da hiçbir zaman söyleyemez. Bu iki eksiği Hamming kodu kapatıyor (9. bölüm).</p>
+  </div>
+</section>
+
+<!-- ============================================================ 8 -->
+<section id="uretec">
+  <h2><span class="n">8</span>Parity üreten devre</h2>
+  <div class="note exam">
+    <span class="note-title">Soru</span>
+    <p><span class="en">Design a circuit that adds a parity bit to the 3-bit words. We want to apply an even parity check.</span></p>
+    <p>Yani: 3 bitlik mesaj M₂M₁M₀ için even parity bitini P üreten devreyi tasarla.</p>
+  </div>
+  <h3>1. adım: doğruluk tablosu</h3>
+  <p>Her satırda mesajdaki 1'leri say. Sayı tekse P = 1 (toplam çift olsun), çiftse P = 0.</p>
+  <div class="table-wrap"><table class="tt">
+    <thead><tr><th>M₂</th><th>M₁</th><th>M₀</th><th class="out">P</th><th class="help">1 sayısı (yardımcı)</th></tr></thead>
+    <tbody>
+      <tr><td>0</td><td>0</td><td>0</td><td class="out">0</td><td class="help">0</td></tr>
+      <tr><td>0</td><td>0</td><td>1</td><td class="out one">1</td><td class="help">1</td></tr>
+      <tr><td>0</td><td>1</td><td>0</td><td class="out one">1</td><td class="help">1</td></tr>
+      <tr><td>0</td><td>1</td><td>1</td><td class="out">0</td><td class="help">2</td></tr>
+      <tr><td>1</td><td>0</td><td>0</td><td class="out one">1</td><td class="help">1</td></tr>
+      <tr><td>1</td><td>0</td><td>1</td><td class="out">0</td><td class="help">2</td></tr>
+      <tr><td>1</td><td>1</td><td>0</td><td class="out">0</td><td class="help">2</td></tr>
+      <tr><td>1</td><td>1</td><td>1</td><td class="out one">1</td><td class="help">3</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>2. adım: harita sadeleştirmiyor</h3>
+  <div class="kmap-figure"><div class="kmap11" data-names="M2,M1,M0" data-ones="1,2,4,7" data-groups="M2'M1'M0|M2'M1M0'|M2M1'M0'|M2M1M0"></div></div>
+  <p>1'ler satranç tahtası gibi dizilmiş: <b>hiçbir 1'in komşusu 1 değil</b>. Komşu iki hücre tek bir bitte farklıdır, tek bit değişince 1 sayısının tek/çift'i de değişir. Bu yüzden 4 tane tek hücrelik grup kalıyor:</p>
+  <p class="formula"><span class="m">P = <span class="ov">M₂</span><span class="ov">M₁</span>M₀ + <span class="ov">M₂</span>M₁<span class="ov">M₀</span> + M₂<span class="ov">M₁</span><span class="ov">M₀</span> + M₂M₁M₀</span></p>
+
+  <h3>3. adım: XOR'a çevir</h3>
+  <p>Harita yardım etmeyince hoca cebire dönmüş. 2. dersteki XOR ve XNOR açılımlarını kullanıyoruz:</p>
+  <div class="formula chain">
+    <span class="m">P = <span class="ov">M₂</span>(<span class="ov">M₁</span>M₀ + M₁<span class="ov">M₀</span>) + M₂(<span class="ov">M₁</span><span class="ov">M₀</span> + M₁M₀)</span>
+    <span class="m">= <span class="ov">M₂</span>(M₁ ⊕ M₀) + M₂(M₁ ⊙ M₀)</span>
+  </div>
+  <p>XNOR, XOR'un tersi: <span class="m">M₁ ⊙ M₀ = <span class="ov">M₁ ⊕ M₀</span></span>. Kısalık için <span class="m">x = M₁ ⊕ M₀</span> dersek:</p>
+  <div class="formula chain">
+    <span class="m">P = <span class="ov">M₂</span>x + M₂<span class="ov">x</span> = M₂ ⊕ x</span>
+    <span class="m">P = M₂ ⊕ M₁ ⊕ M₀</span>
+  </div>
+  <p class="answer">Even parity biti = bütün mesaj bitlerinin XOR'u. Bu her uzunlukta geçerli: XOR, 1 sayısı tekse 1 verir.</p>
+  <figure class="hoca-fig" style="max-width:520px"><img src="../assets/img/hoca/l11-uretec.png" alt="Hocanın notu: M2 M1 M0 tablosu, Karnaugh haritası, cebirle XOR'a indirgeme ve Parity Check Generator bloğu, çıkış transmission line'a gidiyor"><figcaption>Hocanın notu: tablo, harita, cebir ve blok şema</figcaption></figure>
+  <p>Hocanın blok şemasında üç mesaj biti ve P birlikte <b>iletim hattına</b> (transmission line) gidiyor: hatta 4 bit gönderiliyor.</p>
+
+  <h3>Odd parity için</h3>
+  <p>Odd parity biti, even parity bitinin tam tersi. Yani aynı devre, çıkışta bir NOT: <b>3 girişli XNOR</b>.</p>
+  <figure class="hoca-fig" style="max-width:420px"><img src="../assets/img/hoca/l11-tek-cift.png" alt="Hocanın çizimi: M2 M1 M0 üç girişli XOR'a girip P even, üç girişli XNOR'a girip P odd veriyor"><figcaption>Hocanın notu: P<sub>even</sub> ve P<sub>odd</sub></figcaption></figure>
+  <div class="circuit" id="c-gen">
+    <div class="circuit-head"><h4>Parity üreteci: mesaj bitlerine bas</h4><div class="pins" aria-label="Girişler"></div></div>
+    <div class="circuit-svg"></div>
+    <div class="circuit-foot"><div class="row"><span data-h="note"></span></div></div>
+  </div>
+</section>
+
+<!-- ============================================================ 9 -->
+<section id="hamming">
+  <h2><span class="n">9</span>Hamming kodu</h2>
+  <p class="lead">Parity tek bir bit ekleyip "hata var mı?" diye soruyordu. Hamming kodu <b>birkaç</b> parity biti ekleyip daha fazlasını söylüyor:</p>
+  <ul>
+    <li>Birden fazla hatayı fark edebilir.</li>
+    <li>Hata tek bir bitteyse <b>hangi bit olduğunu bulup düzeltebilir</b>.</li>
+  </ul>
+  <figure class="hoca-fig" style="max-width:440px"><img src="../assets/img/hoca/l11-hamming.png" alt="Hocanın notu: Hamming Code, P1 P2 P4 P8 konumları, 101, 110110 ve 111011110101 mesajlarının kutulara yerleşimi"><figcaption>Hocanın notu: parity bitlerinin yerleri</figcaption></figure>
+
+  <h3>Parity bitleri nereye konur?</h3>
+  <p>Gönderilecek bitleri 1'den başlayarak numaralandır. Numarası <b>2'nin kuvveti</b> olan konumlar (1, 2, 4, 8, 16…) parity bitlerine ayrılır: P₁, P₂, P₄, P₈… Mesaj bitleri kalan kutulara soldan sağa sırayla yerleşir.</p>
+  <ol class="steps">
+    <li><b>101</b>: P₁ P₂ <b>1</b> P₄ <b>0 1</b>. 3 mesaj biti, 3 parity biti, toplam 6.</li>
+    <li><b>110110</b>: P₁ P₂ <b>1</b> P₄ <b>1 0 1</b> P₈ <b>1 0</b>. 6 mesaj biti, 4 parity biti, toplam 10.</li>
+    <li><b>111011110101</b>: P₁ P₂ <b>1</b> P₄ <b>1 1 0</b> P₈ <b>1 1 1 1 0 1 0</b> P₁₆ <b>1</b>. 12 mesaj biti, 5 parity biti, toplam 17.</li>
+  </ol>
+  <div class="widget" id="w-hamming">
+    <div class="widget-head"><span class="dot" aria-hidden="true"></span><h4>Dene: mesajı kutulara yerleştir</h4></div>
+    <div class="widget-body"></div>
+  </div>
+
+  <h3>Kaç parity biti gerekir?</h3>
+  <figure class="hoca-fig" style="max-width:400px"><img src="../assets/img/hoca/l11-sayi.png" alt="Hocanın tablosu: message length 1'den 12'ye, parity count 2, 3, 3, 3, 4, ... 4, 5. Yanında L = 65 ve L = 122 için P soruluyor. Altta P1 P2 P4 P8 P16 P32 P64 / P128"><figcaption>Hocanın notu: L uzunluğunda mesaj için P parity biti</figcaption></figure>
+  <p>Tablonun kuralı şu: P parity biti, 2<sup>P</sup> farklı durumu ayırt edebilir. Bu durumların biri "hata yok", geri kalanı da "şu konumdaki bit bozuk" olmalı. Toplam L + P konum var. O yüzden:</p>
+  <p class="formula"><span class="m">2<sup>P</sup> ≥ L + P + 1</span></p>
+  <p>Bunu sağlayan en küçük P cevaptır. Hocanın tablosundan iki satırla deneyelim:</p>
+  <ul>
+    <li><b>L = 4</b>: P = 3 → 2³ = 8 ≥ 4 + 3 + 1 = 8. Yeter. P = 2 olsaydı 4 ≥ 7 tutmazdı.</li>
+    <li><b>L = 12</b>: P = 4 → 16 ≥ 17 tutmuyor. P = 5 → 32 ≥ 18. Cevap 5.</li>
+  </ul>
+  <div class="widget" id="w-count">
+    <div class="widget-head"><span class="dot" aria-hidden="true"></span><h4>Hocanın sorusu: L = 65 ve L = 122 için P kaç?</h4></div>
+    <div class="widget-body"></div>
+  </div>
+  <p class="answer">L = 65 → P = 7 (P₁'den P₆₄'e). L = 122 → P = 8, çünkü 7 parity bitiyle 128 ≥ 122 + 7 + 1 = 130 tutmuyor. Hocanın P₆₄'ten sonra çektiği eğik çizgi bu sınırı gösteriyor.</p>
+  <div class="note tip">
+    <span class="note-title">Sırada ne var?</span>
+    <p>Bu derste parity bitlerinin <b>yerini</b> öğrendik. Değerlerinin nasıl hesaplandığını, alıcının bozuk biti nasıl bulduğunu (syndrome) ve Hamming'in iki hatada nerede yanıldığını <a href="12-hata-duzeltme.html">12. ders</a> anlatıyor.</p>
+  </div>
+</section>
+
+<!-- ============================================================ 10 -->
+<section id="alistirma">
+  <h2><span class="n">10</span>Alıştırmalar ve test</h2>
+  <h3>Çözümlü alıştırmalar</h3>
+  <p>Önce kâğıtta çöz, sonra aç.</p>
+  <ol class="exercises">
+    <li>0000 ile başlayan 4 bitlik SISO register'a 1100 (D₃D₂D₁D₀) yazmak istiyorsun. Seri girişe bitleri hangi sırayla vermelisin?
+      <details class="solution"><summary>Çözümü göster</summary><p>İlk giren bit D₀'a kadar gider. D₀'dan başla: D₀ = 0, D₁ = 0, D₂ = 1, D₃ = 1 → <b>0, 0, 1, 1</b>. Kontrol: 0000 → 0000 → 0000 → 1000 → 1100.</p></details></li>
+    <li>SIPO register 0000'da. Seri girişe 1, 1, 0 verilip her birinde clock geliyor. Q₃Q₂Q₁Q₀ ne olur?
+      <details class="solution"><summary>Çözümü göster</summary><p>1000 → 1100 → <b>0110</b>.</p></details></li>
+    <li>8 bitlik bir veriyi SISO, SIPO ve PIPO register'a yazmak kaç clock sürer? SISO'da veriyi dışarı da okuyacaksan toplam kaç clock?
+      <details class="solution"><summary>Çözümü göster</summary><p>SISO ve SIPO: bit bit girdiği için <b>8</b>. PIPO: <b>1</b>. SISO'da okuma 8 clock daha: toplam <b>16</b>. SIPO'da okuma beklemeden yapılır.</p></details></li>
+    <li>Halka register 1000'de. 6 clock sonra hangi değerde olur?
+      <details class="solution"><summary>Çözümü göster</summary><p>4 clock'ta bir başa döndüğü için 6 clock = 4 + 2. 1000'den 2 adım: 0100, <b>0010</b> = 2.</p></details></li>
+    <li>1101001 mesajına odd parity ile eklenecek parity biti nedir?
+      <details class="solution"><summary>Çözümü göster</summary><p>4 tane 1 var, çift. Toplamı tek yapmak için parity biti <b>1</b>.</p></details></li>
+    <li>Even parity'de anlaşılmış. Hedefe 1101101 geldi (son bit parity biti). Alıcı ne der?
+      <details class="solution"><summary>Çözümü göster</summary><p>5 tane 1, tek. Anlaşma çift → <b>hata var</b>. Ama hangi bitin bozulduğunu bilemez.</p></details></li>
+    <li>4 bitlik mesaj M₃M₂M₁M₀ için even parity üreten devre nedir? Odd için?
+      <details class="solution"><summary>Çözümü göster</summary><p>Aynı mantık: <span class="m">P<sub>even</sub> = M₃ ⊕ M₂ ⊕ M₁ ⊕ M₀</span>, 4 girişli XOR. P<sub>odd</sub> bunun tersi: 4 girişli XNOR.</p></details></li>
+    <li>1011 mesajını Hamming kodu için kutulara yerleştir.
+      <details class="solution"><summary>Çözümü göster</summary><p>L = 4 → P = 3. Konumlar 1–7: <b>P₁ P₂ 1 P₄ 0 1 1</b>.</p></details></li>
+    <li>26 ve 27 bitlik mesajlar için kaç parity biti gerekir?
+      <details class="solution"><summary>Çözümü göster</summary><p>L = 26: P = 5 → 32 ≥ 26 + 5 + 1 = 32, tutuyor → <b>5</b>. L = 27: P = 5 → 32 ≥ 33 tutmuyor, P = 6 → 64 ≥ 34 → <b>6</b>.</p></details></li>
+  </ol>
+
+  <h3>Sınırsız test</h3>
+  <div class="widget" id="w-quiz">
+    <div class="widget-head"><span class="dot" aria-hidden="true"></span><h4>Rastgele soru üretici</h4></div>
+    <div class="widget-body">
+      <div class="controls" style="margin-bottom:.6rem">
+        <div class="field"><label for="quiz-topic">Konu</label>
+          <select id="quiz-topic">
+            <option value="all">Hepsi karışık</option>
+            <option value="tur">Register türleri</option>
+            <option value="kaydir">Kaydırma</option>
+            <option value="clock">Kaç clock?</option>
+            <option value="parity">Parity biti</option>
+            <option value="hata">Hata var mı?</option>
+            <option value="hamming">Hamming kodu</option>
+          </select></div>
+        <button class="btn ghost" type="button" id="quiz-new">Yeni soru</button>
+        <span class="quiz-score" id="quiz-score">0 / 0 doğru</span>
+      </div>
+      <div class="quiz-q" id="quiz-q"></div>
+      <div id="quiz-input"></div>
+      <div id="quiz-fb" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <nav class="lesson-nav" aria-label="Dersler arası geçiş">
+    <a href="10-sirali-devreler.html">Önceki: Sequential Circuits</a>
+    <a href="12-hata-duzeltme.html">Sonraki: Error Detection and Error Correction</a>
+    <a href="../index.html">Ders listesine dön</a>
+  </nav>
+</section>
+
+    </main>
+  </div>
+
+  <script src="../assets/js/core.js"></script>
+  <script src="../assets/js/ui.js"></script>
+  <script src="../assets/js/kmap.js"></script>
+  <script src="../assets/js/lesson11.js"></script>
+</body>
+</html>
